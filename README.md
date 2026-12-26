@@ -1,6 +1,6 @@
 # UCL Maths Notes
 
-Typeset lecture notes for five maths modules at UCL.
+Typeset student notes for five maths modules at UCL.
 
 **[Browse the notes on the website](https://chilapilli.github.io/ucl-maths-notes/)**
 
