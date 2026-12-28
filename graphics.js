@@ -237,6 +237,60 @@
     }
   };
 
+  /* On the home page a pretend cursor plays with the drawing, so that people see it moves. It comes back every few seconds,
+     and on every new drawing, until somebody has had a proper go themselves. Each list is where it goes, starting from home. */
+  const TOUR = {
+    mobius: () => [[70, -50], [-120, -70], [-60, 120], [130, 70], [70, -50]],
+    determinant: (s, [x, y]) => { const k = Math.min(1, s.half / 420); return [[x, y], [x + 150 * k, y - 10], [x + 60 * k, y + 170], [x - 130 * k, y - 30], [x, y]]; },
+    catenary: () => [[0, 165], [0, 150], [0, -60], [-110, -100], [90, -70], [60, -40]],
+    flow: (s, [x, y]) => { const k = Math.min(1, s.half / 600); return [[x, y], [x - 170 * k, y - 95], [x - 330 * k, y + 60], [x - 90 * k, y + 100], [x, y]]; },
+    limit: () => [[0, -58], [30, -175], [-20, -30], [20, -120], [0, -58]],
+    sums: s => [[-0.45, 0], [0.1, -40], [0.62, 10], [-0.1, 40], [-0.45, 0]].map(([u, v]) => [u * s.half, v])
+  };
+  let played = false;
+  const guide = (box, svg, s, home, aim, rest) => {
+    const make = (tag, attrs, into) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); into.append(e); return e; };
+    const touch = matchMedia("(hover: none)").matches, g = make("g", { opacity: 0, "pointer-events": "none" }, svg), ring = make("circle", { "stroke-width": 3 }, g);
+    const tag = make("g", {}, g), plate = make("rect", { height: 40, y: -20, fill: "#fff", stroke: "none" }, tag), word = make("text", { y: 7, style: "font:700 20px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:var(--hero)" }, tag);
+    word.textContent = touch ? "Slide your finger here" : "Move your mouse here";
+    if (touch) make("circle", { r: 19, fill: "#fff", "fill-opacity": 0.9, stroke: "var(--hero)", "stroke-width": 3 }, g);
+    else make("path", { d: "M0 0V34L8 26.5L14 40L21 37L15 24H26Z", fill: "#fff", stroke: "var(--hero)", "stroke-width": 2.5 }, g);
+    const LONG = 5.2;
+    let timer = 0, frame = 0, t = 0, last = 0, far = 0, seen = null;
+    const show = (x, y, alpha) => {
+      const k = clamp(H * 2 / (svg.clientHeight || 460), 1, 1.4), w = word.getComputedTextLength() + 28, left = x + (w + 44) * k > s.half - (s.half > 420 ? 110 : 8);
+      g.setAttribute("opacity", alpha); g.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k})`);
+      plate.setAttribute("width", w); word.setAttribute("x", 14);
+      const at = clamp(touch ? -w / 2 : left ? -w - 22 : 36, (-s.half + 8 - x) / k, (s.half - 8 - x) / k - w); tag.setAttribute("transform", `translate(${at.toFixed(1)} ${!touch ? 22 : y > 60 ? -50 : 50})`);      // clear of the pretend finger
+    };
+    const stop = () => { cancelAnimationFrame(frame); clearTimeout(timer); frame = 0; g.setAttribute("opacity", 0); };
+    const later = wait => { clearTimeout(timer); if (!played) timer = setTimeout(play, wait * 1000); };
+    const run = now => {
+      t += clamp((now - last) / 1000, 0, 0.05); last = now;
+      if (!svg.clientHeight) { stop(); return; }
+      if (t >= LONG) { stop(); rest(); later(4); return; }
+      const pts = TOUR[box.dataset.graphic](s, home()), n = pts.length - 1, u = clamp((t - 0.7) / (LONG - 1.2), 0, 1) * n, i = Math.min(n - 1, Math.floor(u)), f = u - i;
+      const P = d => pts[clamp(i + d, 0, n)], mix = c => { const a = P(-1)[c], b = P(0)[c], e = P(1)[c], z = P(2)[c]; return b + 0.5 * f * (e - a + f * (2 * a - 5 * b + 4 * e - z + f * (3 * (b - e) + z - a))); };      // a smooth curve through the points
+      const x = mix(0), y = mix(1), pulse = clamp(t / 0.9, 0, 1);
+      aim(x, y); show(x, y, Math.min(1, t / 0.35, (LONG - t) / 0.35)); ring.setAttribute("r", 8 + 60 * pulse); ring.setAttribute("opacity", 1 - pulse);
+      frame = requestAnimationFrame(run);
+    };
+    const play = () => {
+      if (played || !svg.clientHeight) return;
+      const r = svg.getBoundingClientRect(); if (r.bottom < 120 || r.top > innerHeight - 120) { later(2); return; }
+      if (still.matches) { const [x, y] = home(); ring.setAttribute("opacity", 0); show(x, y, 1); return; }      // no movement, only the label
+      t = 0; last = performance.now(); cancelAnimationFrame(frame); frame = requestAnimationFrame(run);
+    };
+    return {
+      start: () => { stop(); later(0.9); },
+      real(e) {      // the visitor's own cursor or finger always wins
+        stop(); if (seen) far += Math.hypot(e.clientX - seen[0], e.clientY - seen[1]); seen = [e.clientX, e.clientY];
+        if (far > (e.pointerType === "touch" ? 120 : 500)) played = true;
+      },
+      gone() { seen = null; if (!frame) later(3); }
+    };
+  };
+
   for (const box of document.querySelectorAll("[data-graphic]")) {
     const svg = document.createElementNS(NS, "svg"), s = { half: 300 };
     svg.setAttribute("aria-hidden", "true");
@@ -246,7 +300,7 @@
       svg.append(e); return e;
     });
     box.prepend(svg);
-    let x = 0, y = 0, gx = 0, gy = 0, active = false, held = false, frame = 0, last = 0;
+    let x = 0, y = 0, gx = 0, gy = 0, active = false, held = false, frame = 0, last = 0, help = null, shown = false;
     const tick = t => {
       const dt = clamp((t - last) / 1000, 0, 0.05), k = still.matches ? 1 : 1 - Math.exp(-8 * dt);
       last = t; x += (gx - x) * k; y += (gy - y) * k;
@@ -257,6 +311,7 @@
     };
     const wake = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); } };
     const move = e => {
+      help?.real(e);
       const r = svg.getBoundingClientRect();
       gx = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1) * s.half; gy = clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1) * H;
       s.gx = gx; s.gy = gy; svg.style.cursor = held ? "grabbing" : g.near?.(s) ? "grab" : "";
@@ -268,16 +323,19 @@
       if (held) { try { box.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); move(e); }
     };
     const up = () => { if (held) { held = false; svg.style.cursor = "grab"; g.up(); wake(); } };
-    const leave = () => { up(); [gx, gy] = g.home(s); active = false; box.classList.remove("on"); wake(); };
+    const rest = () => { up(); [gx, gy] = g.home(s); active = false; box.classList.remove("on"); wake(); };
+    const leave = () => { rest(); help?.gone(); };
+    if (box.closest(".stage")) help = guide(box, svg, s, () => g.home(s), (px, py) => { gx = s.gx = px; gy = s.gy = py; active = true; box.classList.add("on"); wake(); }, rest);
     box.addEventListener("pointerdown", down); box.addEventListener("pointerup", up); box.addEventListener("pointermove", move);
     box.addEventListener("pointerleave", leave); box.addEventListener("pointercancel", leave);
     box.addEventListener("touchstart", e => { if (held) e.preventDefault(); }, { passive: false });      // drag, do not scroll
     new ResizeObserver(() => {
-      if (!svg.clientHeight) return;
+      if (!svg.clientHeight) { shown = false; return; }
       s.half = H * svg.clientWidth / svg.clientHeight;
       svg.setAttribute("viewBox", `${-s.half} ${-H} ${2 * s.half} ${2 * H}`);
       if (!active) { [x, y] = [gx, gy] = g.home(s); }
       g.draw(s, x, y, 0, active);
+      if (!shown) { shown = true; help?.start(); }      // just come into view
     }).observe(svg);
   }
 
