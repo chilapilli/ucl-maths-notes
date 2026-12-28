@@ -63,23 +63,100 @@
       } };
     },
 
-    /* Methods 3: the catenary y = a cosh(x/a) between two level points, with a chosen so that it passes through the cursor. */
+    /* Methods 3: a chain of fixed length. The right end can be dragged, and the cursor holds the chain up
+       when it comes up underneath it. Every free stretch is a catenary, y = a cosh(x/a). */
     catenary(add) {
-      const rope = add("path"), links = add("path", { "stroke-width": 11 }), ends = add("path", { "stroke-width": 22 });
-      const name = add("text", { "text-anchor": "middle" }); name.textContent = "y = a cosh(x/a)";
-      const top = -185, deepest = 390;
-      const solve = (depth, goal) => { let lo = 0.01, hi = 9; for (let i = 0; i < 50; i++) { const u = (lo + hi) / 2; depth(u) < goal ? lo = u : hi = u; } return lo; };
-      return { home: () => [0, 130], draw(s, x, y) {
-        const W = s.half - (s.half > 420 ? 50 : 26), r = clamp(Math.abs(x) / W, 0, 0.9);
-        const sag = u => W * (Math.cosh(u) - 1) / u;
-        const u = Math.min(solve(u => W * (Math.cosh(u) - Math.cosh(u * r)) / u, Math.max(6, y - top)), solve(sag, deepest));
-        const a = W / u, low = top + sag(u), at = l => [a * Math.asinh(l / a), low - (Math.hypot(a, l) - a)];
-        const L = a * Math.sinh(u), n = Math.floor(L / 28);              // half the length, and the links on each side
-        rope.setAttribute("d", line(range(-L, L, 120).map(at)));
-        links.setAttribute("d", dots(range(-n, n, 2 * n).map(i => at(28 * i))));
-        ends.setAttribute("d", dots([at(-L), at(L)]));
-        name.setAttribute("x", 0); name.setAttribute("y", low - top <= 130 ? low + 56 : s.half > 420 ? low - 36 : top + 60);
-      } };
+      const FLOOR = 194, TOP = -185;
+      add("path", { d: `M-9999 ${FLOOR + 7}H9999`, "stroke-width": 1.4, opacity: 0.5 });
+      const rope = add("path"), links = add("path", { "stroke-width": 11 }), fixed = add("path", { "stroke-width": 20 });
+      const handle = add("circle", { r: 17, class: "solid", "stroke-width": 4 }), core = add("path", { "stroke-width": 15 }), peg = add("path", { "stroke-width": 20 });
+      const solve = (f, goal, lo, hi) => { for (let i = 0; i < 60; i++) { const u = (lo + hi) / 2; f(u) < goal ? lo = u : hi = u; } return lo; };
+
+      /* The chain of length len from P to Q. at(l) is the point a distance l along it, and
+         wp, wq are the weights of chain that P and Q hold up. */
+      function hang(P, Q, len) {
+        const dir = Q[0] < P[0] ? -1 : 1, h = Math.max(3, Math.abs(Q[0] - P[0])), hp = Math.max(0, FLOOR - P[1]), hq = Math.max(0, FLOOR - Q[1]);
+        const v = hq - hp, u = solve(u => Math.sinh(u) / u, Math.sqrt(Math.max(h * h * 1.0001, len * len - v * v)) / h, 1e-3, 14);
+        const a = h / (2 * u), c = h / 2 - a * Math.atanh(clamp(v / len, -0.9999, 0.9999)), s0 = a * Math.sinh(-c / a), y0 = Math.hypot(a, s0);
+        if (s0 >= 0 || s0 + len <= 0 || hp + a - y0 >= 0)
+          return { len, wp: -s0, wq: s0 + len, at: l => [P[0] + dir * (c + a * Math.asinh((s0 + l) / a)), FLOOR - (hp + Math.hypot(a, s0 + l) - y0)] };
+        // Too long to hang clear, so the middle lies on the ground and each side curves down to it.
+        const arc = (H, b) => Math.sqrt(H * H + 2 * H * b), run = (H, b) => b * Math.acosh(1 + H / b);
+        const spare = t => { const b = Math.exp(t); return -(arc(hp, b) - run(hp, b) + arc(hq, b) - run(hq, b)); };
+        const b = Math.exp(solve(spare, h - len, -7, 12)), lp = arc(hp, b), lq = arc(hq, b), xp = run(hp, b), xq = run(hq, b), flat = Math.max(1e-6, len - lp - lq);
+        return { len, wp: lp, wq: lq, at: l => {
+          if (l < lp) return [P[0] + dir * (xp - b * Math.asinh((lp - l) / b)), FLOOR - (Math.hypot(b, lp - l) - b)];
+          if (l < lp + flat) return [P[0] + dir * (xp + (h - xp - xq) * (l - lp) / flat), FLOOR];
+          const t = l - lp - flat; return [P[0] + dir * (h - xq + b * Math.asinh(t / b)), FLOOR - (Math.hypot(b, t) - b)];
+        } };
+      }
+
+      let half = 0, L = 0, A, B, dragging = false, before = null;
+      let hold = null;                      // { at: [x, y], s: length to its left, fall: speed once let go }
+      const nearEnd = s => B && Math.hypot(s.gx - B[0], s.gy - B[1]) < 48;
+
+      /* Both sides of the held point, letting chain slide over it if one side is too short. Null if it cannot be held. */
+      function split(P, s) {
+        const d1 = 1.004 * Math.hypot(P[0] - A[0], P[1] - A[1]) + 0.5, d2 = 1.004 * Math.hypot(P[0] - B[0], P[1] - B[1]) + 0.5;
+        if (d1 + d2 > L) return null;
+        const l = clamp(s, d1, L - d2), left = hang(A, P, l), right = hang(P, B, L - l);
+        return left.wq + right.wp > 0 ? { l, left, right } : null;      // the point can only push up
+      }
+
+      /* Where the move from p to q comes up through the chain, as a length along it. */
+      function caught(chain, p, q) {
+        const n = 160, dx = q[0] - p[0], dy = q[1] - p[1];
+        if (dy >= 0) return null;
+        for (let i = 0, a = chain.at(0); i < n; i++) {
+          const b = chain.at(L * (i + 1) / n), ex = b[0] - a[0], ey = b[1] - a[1], det = dx * ey - dy * ex;
+          const t = ((a[0] - p[0]) * ey - (a[1] - p[1]) * ex) / det, r = ((a[0] - p[0]) * dy - (a[1] - p[1]) * dx) / det;
+          if (det && t >= 0 && t <= 1 && r >= 0 && r <= 1) return L * (i + r) / n;
+          a = b;
+        }
+        return null;
+      }
+
+      return {
+        home: () => [0, 0],
+        near: nearEnd,
+        down(s) { dragging = nearEnd(s); if (dragging) hold = null; return dragging; },
+        up() { dragging = false; before = null; },
+        draw(s, x, y, dt, active) {
+          if (half !== s.half) {
+            half = s.half; hold = null;
+            const W = half - (half > 420 ? 50 : 30), u = solve(u => W * (Math.cosh(u) - 1) / u, 260, 0.01, 9);
+            A = [-W, TOP]; B = [W, TOP]; L = 2 * W * Math.sinh(u) / u;
+          }
+          if (dragging) {
+            const ex = clamp(s.gx, 24 - half, half - 24);
+            let ey = clamp(s.gy, -205, 170);
+            if (half > 420 && Math.abs(ex) > half - 115 && Math.abs(ey) < 62) ey = ey < 0 ? -62 : 62;      // keep clear of the arrow buttons
+            const dx = ex - A[0], dy = ey - A[1], k = Math.min(1, 0.99 * L / Math.hypot(dx, dy));
+            B = [A[0] + dx * k, A[1] + dy * k];
+          }
+          let parts = null;
+          const now = active && !dragging ? [s.gx, s.gy] : null, free = hang(A, B, L);
+          if (!hold && now && before) {
+            const l = caught(free, before, now);
+            if (l !== null) hold = { at: now, s: l, fall: 0 };
+          }
+          if (hold) {
+            if (now && !hold.fall && split(now, hold.s)) hold.at = now;
+            else if (now && !hold.fall && now[1] > hold.at[1]) hold = null;      // lowered it back to rest
+            else { hold.fall += 2600 * dt + 1; hold.at = [hold.at[0], hold.at[1] + hold.fall * dt]; }
+          }
+          if (hold) { parts = split(hold.at, hold.s); if (parts) hold.s = parts.l; else hold = null; }
+          before = now;
+          const chain = parts ? l => l < parts.l ? parts.left.at(l) : parts.right.at(l - parts.l) : free.at;
+          const n = Math.round(L / 28);
+          rope.setAttribute("d", line([...range(0, L, 240), ...(parts ? [parts.l] : [])].sort((a, b) => a - b).map(chain)));
+          links.setAttribute("d", dots(range(0, L, n).map(chain)));
+          fixed.setAttribute("d", dots([A])); core.setAttribute("d", dots([B]));
+          handle.setAttribute("cx", B[0]); handle.setAttribute("cy", B[1]);
+          peg.setAttribute("d", parts && !hold.fall ? dots([hold.at]) : "");
+          return Boolean(hold && hold.fall);
+        }
+      };
     },
 
     /* Fluid Mechanics: uniform flow past a cylinder of radius A. Each streamline keeps Y(1 - A^2/(X^2 + Y^2)) = c. */
@@ -169,7 +246,7 @@
       svg.append(e); return e;
     });
     box.prepend(svg);
-    let x = 0, y = 0, gx = 0, gy = 0, active = false, frame = 0, last = 0;
+    let x = 0, y = 0, gx = 0, gy = 0, active = false, held = false, frame = 0, last = 0;
     const tick = t => {
       const dt = clamp((t - last) / 1000, 0, 0.05), k = still.matches ? 1 : 1 - Math.exp(-8 * dt);
       last = t; x += (gx - x) * k; y += (gy - y) * k;
@@ -182,11 +259,19 @@
     const move = e => {
       const r = svg.getBoundingClientRect();
       gx = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1) * s.half; gy = clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1) * H;
+      s.gx = gx; s.gy = gy; svg.style.cursor = held ? "grabbing" : g.near?.(s) ? "grab" : "";
       active = true; box.classList.add("on"); wake();
     };
-    const leave = () => { [gx, gy] = g.home(s); active = false; box.classList.remove("on"); wake(); };
-    box.addEventListener("pointerdown", move); box.addEventListener("pointermove", move);
+    const down = e => {
+      move(e);
+      held = Boolean(g.down?.(s));
+      if (held) { try { box.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); move(e); }
+    };
+    const up = () => { if (held) { held = false; svg.style.cursor = "grab"; g.up(); wake(); } };
+    const leave = () => { up(); [gx, gy] = g.home(s); active = false; box.classList.remove("on"); wake(); };
+    box.addEventListener("pointerdown", down); box.addEventListener("pointerup", up); box.addEventListener("pointermove", move);
     box.addEventListener("pointerleave", leave); box.addEventListener("pointercancel", leave);
+    box.addEventListener("touchstart", e => { if (held) e.preventDefault(); }, { passive: false });      // drag, do not scroll
     new ResizeObserver(() => {
       if (!svg.clientHeight) return;
       s.half = H * svg.clientWidth / svg.clientHeight;
