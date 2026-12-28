@@ -47,9 +47,12 @@ li a:hover span:nth-child(2){text-decoration:underline}
 .btn.alt{background:none;color:var(--link)}.btn:hover{text-decoration:underline}
 footer{padding-block:48px 64px}
 footer h2{font-size:26px}footer p{max-width:42em;margin:0 0 14px}
+.coffee{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:28px;align-items:center;margin-top:40px;padding-block:28px;border-block:1px solid var(--line)}
+.coffee h2{margin:0 0 4px}.coffee p{margin:0;color:var(--soft)}
+footer .links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;max-width:none;margin:24px 0 0}
 @media(min-width:1000px){.in{max-width:1360px;padding-inline:max(3vw,18px)}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px}article{grid-template-columns:clamp(150px,14vw,200px) minmax(0,1fr);gap:28px;align-content:start}main ol{columns:1}h2{font-size:30px}}
 @media(max-width:800px){header p,nav{width:auto}header svg{position:static;display:block;height:170px;-webkit-mask:none;mask:none}header{display:flex;flex-direction:column-reverse}header .in{width:100%;padding-block:44px 28px}ol{columns:1}article{grid-template-columns:170px minmax(0,1fr)}}
-@media(max-width:560px){article{grid-template-columns:minmax(0,1fr)}.cover{width:150px}h2{font-size:30px}}
+@media(max-width:560px){article{grid-template-columns:minmax(0,1fr)}.cover{width:150px}.coffee{grid-template-columns:minmax(0,1fr);gap:18px}.coffee .btn{justify-self:start}h2{font-size:30px}}
 </style>
 </head>
 <body>
@@ -121,6 +124,13 @@ footer h2{font-size:26px}footer p{max-width:42em;margin:0 0 14px}
 <h2>About these notes</h2>
 <p>Hi! I’m Matthew Tsang, a maths student at UCL. I typeset these student notes, based on the lectures for each module, with a fair bit of help from AI. They aren’t official course material, and there may be a few small errors.</p>
 <p><strong>Spotted a typo?</strong> Please email <a href="mailto:chi.tsang.25@ucl.ac.uk">chi.tsang.25@ucl.ac.uk</a>. The PDFs are updated as corrections come in.</p>
+<section class="coffee">
+<svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 24h30v10a12 12 0 0 1-12 12h-6a12 12 0 0 1-12-12z"/><path d="M40 27h3a5 5 0 0 1 0 10h-4"/><path d="M8 50h36"/><path d="M19 10c-2 3 2 5 0 8M27 8c-2 3 2 5 0 8M35 10c-2 3 2 5 0 8" style="stroke:var(--link)"/></svg>
+<div><h2>Did these help?</h2>
+<p>If you found these notes useful, consider buying me a coffee. No pressure at all, the notes will always be free.</p></div>
+<a class="btn" href="https://buymeacoffee.com/chilapilli" target="_blank" rel="noopener">Buy me a coffee</a>
+</section>
+<p class="links"><span>All the best, Matthew</span><span><a href="https://github.com/chilapilli" rel="me">GitHub</a> · <a href="https://www.linkedin.com/in/matthewtsang056" rel="me">LinkedIn</a></span></p>
 </footer>
 </body>
 </html>
