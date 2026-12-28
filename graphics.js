@@ -25,41 +25,60 @@
       } };
     },
 
-    /* Algebra 3: a symmetric matrix sends the unit circle to an ellipse whose axes are its eigenvectors.
-       The cursor holds the image of (1, 0). */
-    spectral(add) {
-      const U = 80, grid = add("path", { "stroke-width": 1.4, opacity: 0.5 }), circle = add("circle", { r: U, "stroke-dasharray": "2 9" });
-      const axes = add("path"), ellipse = add("path", { "stroke-width": 4.5 }), dot = add("path", { "stroke-width": 16 });
-      return { home: () => [165, -60], draw(s, x, y) {
-        const p = clamp(x, -270, 270) / U, q = clamp(y, -190, 190) / U, D = 1;
-        const at = (u, v) => [U * (p * u + q * v), U * (q * u + D * v)], n = 14;
-        grid.setAttribute("d", range(-n, n, 2 * n).map(i => line([at(i, -n), at(i, n)]) + line([at(-n, i), at(n, i)])).join(""));
-        ellipse.setAttribute("d", line(range(0, 2 * Math.PI, 120).map(t => at(Math.cos(t), Math.sin(t)))));
-        const t = Math.atan2(2 * q, p - D) / 2;
-        axes.setAttribute("d", [t, t + Math.PI / 2].map(t => line([at(-Math.cos(t), -Math.sin(t)), at(Math.cos(t), Math.sin(t))])).join(""));
-        dot.setAttribute("d", dots([at(1, 0)]));
+    /* Algebra 3: the determinant is the signed area of the parallelogram on the columns.
+       The first column stays at (3, 1) and the cursor holds the second. One grid square has area 1. */
+    determinant(add) {
+      const U = 62, P = [3, 1];
+      const grid = add("path", { "stroke-width": 1.2, opacity: 0.4 }), area = add("path", { class: "tint" }), sides = add("path", { "stroke-dasharray": "2 9" });
+      const arrows = add("path", { "stroke-width": 5 }), brackets = add("path", { "stroke-width": 3 });
+      const label = () => add("text", { style: "font-style:normal", "text-anchor": "middle" });
+      const cells = [label(), label(), label(), label()], det = label(), value = label();
+      det.textContent = "det"; cells[0].textContent = P[0]; cells[2].textContent = P[1];
+      const show = v => (Math.abs(v) < 0.05 ? 0 : v).toFixed(1).replace("-", "\u2212");
+      const put = (e, x, y) => { e.setAttribute("x", x); e.setAttribute("y", y); };
+      const wide = s => s.half > 470, origin = s => wide(s) ? [140, 40] : [-60, 50];
+      return { home: s => [origin(s)[0] - U, origin(s)[1] - 2 * U], draw(s, x, y) {
+        const [ox, oy] = origin(s), at = (u, v) => [ox + U * u, oy - U * v];
+        const a = clamp((x - ox) / U, wide(s) ? -4.2 : -2.6, wide(s) ? 5.5 : 2.6), b = clamp((oy - y) / U, -2.9, 3.1);
+        const arrow = (u, v) => {
+          const tip = at(u, v), t = Math.atan2(v, u), l = Math.min(16, U * Math.hypot(u, v) / 2);
+          return line([at(0, 0), tip]) + line([t + 2.6, 0, t - 2.6].map((q, i) => i === 1 ? tip : [tip[0] + l * Math.cos(q), tip[1] - l * Math.sin(q)]));
+        };
+        const X = Math.ceil((s.half + Math.abs(ox)) / U), Y = Math.ceil((H + Math.abs(oy)) / U);
+        grid.setAttribute("d", range(-X, X, 2 * X).map(i => line([at(i, -Y), at(i, Y)])).join("") + range(-Y, Y, 2 * Y).map(i => line([at(-X, i), at(X, i)])).join(""));
+        area.setAttribute("d", line([at(0, 0), at(...P), at(P[0] + a, P[1] + b), at(a, b)]) + "Z");
+        sides.setAttribute("d", line([at(...P), at(P[0] + a, P[1] + b), at(a, b)]));
+        arrows.setAttribute("d", arrow(...P) + arrow(a, b));
+        const tenth = v => Math.round(v * 10) / 10, d = show(P[0] * tenth(b) - P[1] * tenth(a));   // agrees with the entries shown
+        cells[1].textContent = show(a); cells[3].textContent = show(b);
+        if (wide(s)) {
+          const m = -350;
+          put(det, m - 105, 10); put(value, m + 142, 10); value.textContent = "= " + d;
+          put(cells[0], m - 32, -14); put(cells[1], m + 36, -14); put(cells[2], m - 32, 34); put(cells[3], m + 36, 34);
+          brackets.setAttribute("d", line([[m - 50, -46], [m - 62, -46], [m - 62, 46], [m - 50, 46]]) + line([[m + 70, -46], [m + 82, -46], [m + 82, 46], [m + 70, 46]]));
+        } else {
+          put(value, -s.half + 82, -H + 36); value.textContent = "det = " + d;
+          [det, ...cells].forEach(e => put(e, -9999, 0)); brackets.setAttribute("d", "");
+        }
       } };
     },
 
-    /* Methods 3: a chain of fixed length hanging from two points, the second under the cursor. */
+    /* Methods 3: the catenary y = a cosh(x/a) between two level points, with a chosen so that it passes through the cursor. */
     catenary(add) {
       const rope = add("path"), links = add("path", { "stroke-width": 11 }), ends = add("path", { "stroke-width": 22 });
-      const top = -150, left = s => -Math.min(0.68 * s.half, 225);
-      return { home: s => [-left(s), top], draw(s, x, y) {
-        const ax = left(s), L = 2.6 * -ax + 50;
-        let dx = x - ax, dy = clamp(y, -205, 110) - top;
-        const d = Math.hypot(dx, dy), k = d > 0.985 * L ? 0.985 * L / d : 1;
-        dx *= k; dy *= k;
-        if (Math.abs(dx) < 3) dx = dx < 0 ? -3 : 3;
-        const dir = Math.sign(dx), h = Math.abs(dx), v = -dy;          // v is the rise from the first end to the second
-        const S = Math.sqrt(L * L - v * v) / h;
-        let lo = 1e-4, hi = 14;                                        // solve sinh(u)/u = S
-        for (let i = 0; i < 50; i++) { const u = (lo + hi) / 2; Math.sinh(u) / u < S ? lo = u : hi = u; }
-        const a = h / (lo + hi), c = h / 2 - a * Math.atanh(v / L), s0 = a * Math.sinh(-c / a), y0 = Math.hypot(a, s0);
-        const at = l => [ax + dir * (c + a * Math.asinh((s0 + l) / a)), top - (Math.hypot(a, s0 + l) - y0)];
-        rope.setAttribute("d", line(range(0, L, 90).map(at)));
-        links.setAttribute("d", dots(range(0, L, 26).map(at)));
-        ends.setAttribute("d", dots([at(0), at(L)]));
+      const name = add("text", { "text-anchor": "middle" }); name.textContent = "y = a cosh(x/a)";
+      const top = -185, deepest = 390;
+      const solve = (depth, goal) => { let lo = 0.01, hi = 9; for (let i = 0; i < 50; i++) { const u = (lo + hi) / 2; depth(u) < goal ? lo = u : hi = u; } return lo; };
+      return { home: () => [0, 130], draw(s, x, y) {
+        const W = s.half - (s.half > 420 ? 50 : 26), r = clamp(Math.abs(x) / W, 0, 0.9);
+        const sag = u => W * (Math.cosh(u) - 1) / u;
+        const u = Math.min(solve(u => W * (Math.cosh(u) - Math.cosh(u * r)) / u, Math.max(6, y - top)), solve(sag, deepest));
+        const a = W / u, low = top + sag(u), at = l => [a * Math.asinh(l / a), low - (Math.hypot(a, l) - a)];
+        const L = a * Math.sinh(u), n = Math.floor(L / 28);              // half the length, and the links on each side
+        rope.setAttribute("d", line(range(-L, L, 120).map(at)));
+        links.setAttribute("d", dots(range(-n, n, 2 * n).map(i => at(28 * i))));
+        ends.setAttribute("d", dots([at(-L), at(L)]));
+        name.setAttribute("x", 0); name.setAttribute("y", low - top <= 130 ? low + 56 : s.half > 420 ? low - 36 : top + 60);
       } };
     },
 
