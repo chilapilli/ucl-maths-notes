@@ -118,7 +118,7 @@
         const outer = dots(pts.slice(0, N));
         out.setAttribute("d", outer); hole.setAttribute("d", outer);
         inside.setAttribute("d", dots(pts.slice(N)));
-        eps.setAttribute("x", w - 34); eps.setAttribute("y", e > 190 ? -e + 30 : -e - 10);
+        eps.setAttribute("x", w > 420 ? w - 130 : w - 34); eps.setAttribute("y", e > 190 ? -e + 30 : -e - 10);
         big.setAttribute("x", wx + 10); big.setAttribute("y", H - 12);
       } };
     },
@@ -128,7 +128,7 @@
       const lower = add("path", { class: "tint", stroke: "none" }), upper = add("path", { "stroke-width": 1.8 }), curve = add("path", { "stroke-width": 5 });
       const base = 205, f = t => 190 + 100 * Math.sin(4.5 * t + 0.4) + 45 * Math.sin(10 * t);
       return { home: s => [-0.45 * s.half, 0], draw(s, x) {
-        const w = s.half - 24, n = Math.round(4 + 44 * clamp((x + s.half) / (2 * s.half), 0, 1) ** 1.6), X = t => -w + 2 * w * t;
+        const w = s.half - (s.half > 420 ? 120 : 24), n = Math.round(4 + 44 * clamp((x + s.half) / (2 * s.half), 0, 1) ** 1.6), X = t => -w + 2 * w * t;
         const box = (a, b, h) => `M${X(a).toFixed(1)} ${base}V${(base - h).toFixed(1)}H${X(b).toFixed(1)}V${base}Z`;
         let lo = "", hi = "";
         for (let i = 0; i < n; i++) {
@@ -175,5 +175,21 @@
       if (!active) { [x, y] = [gx, gy] = g.home(s); }
       g.draw(s, x, y, 0, active);
     }).observe(svg);
+  }
+
+  /* The home page shows one drawing at a time. The arrows go round all of them. */
+  for (const stage of document.querySelectorAll(".stage")) {
+    const slides = [...stage.querySelectorAll(".graphic")];
+    let at = 0;
+    const go = step => {
+      slides[at].hidden = true;
+      at = (at + step + slides.length) % slides.length;
+      slides[at].hidden = false;
+    };
+    stage.querySelector(".prev").addEventListener("click", () => go(-1));
+    stage.querySelector(".next").addEventListener("click", () => go(1));
+    stage.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft") go(-1); else if (e.key === "ArrowRight") go(1);
+    });
   }
 })();

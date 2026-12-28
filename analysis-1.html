@@ -32,15 +32,23 @@ header p{grid-column:10/13;margin:0;font-size:clamp(17px,1.45vw,23px);line-heigh
 .graphic text{fill:#fff;stroke:none;font:italic 700 30px "Helvetica Neue",Helvetica,Arial,sans-serif}
 .graphic .dye{opacity:0;transition:opacity .5s}.graphic.on .dye{opacity:1}
 .graphic{touch-action:pan-y;-webkit-user-select:none;user-select:none}
-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:var(--g);border-block:1px solid #7d90b0;background:#7d90b0}
-nav a{background:var(--hero);text-decoration:none;padding-bottom:14px}
-nav a:focus-visible{outline-offset:-5px}
-nav svg{aspect-ratio:8/5}
-nav b,nav span{display:block;padding-inline:var(--g)}
-nav b{font-size:clamp(19px,1.8vw,30px);line-height:1.1;letter-spacing:-.03em;padding-top:12px}
-nav span{font-size:clamp(15px,1.15vw,18px);line-height:1.35;padding-top:3px}
-nav a:hover b{text-decoration:underline;text-decoration-thickness:2px}
-main.in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--g);padding-top:48px}
+.stage{position:relative;margin-top:var(--g);--sh:clamp(290px,52vh,560px)}
+.stage .graphic svg{height:var(--sh);cursor:crosshair}
+.stage p{margin:0;padding:12px var(--g) 18px}
+.stage p a{display:inline-block;text-decoration:none}
+.stage b,.stage span{display:block}
+.stage b{font-size:clamp(21px,1.9vw,32px);line-height:1.1;letter-spacing:-.03em}
+.stage span{font-size:clamp(16px,1.25vw,20px);line-height:1.35;padding-top:3px}
+.stage p a:hover b{text-decoration:underline;text-decoration-thickness:2px}
+.stage button{position:absolute;top:calc(var(--sh)/2 - 30px);width:60px;height:60px;padding:0;border:2.6px solid #fff;border-radius:0;background:var(--hero);color:#fff;cursor:pointer}
+.stage button:hover{background:#fff;color:var(--hero)}
+.stage button:focus-visible{outline:3px solid #f2a33a;outline-offset:3px}
+.stage button svg{display:block;width:30px;height:30px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.6}
+.prev{left:var(--g)}.next{right:var(--g)}
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--g);padding-block:var(--g)}
+nav a{font-weight:700;font-size:clamp(16px,1.45vw,23px);line-height:1.1;letter-spacing:-.02em;text-decoration:none;border-top:3px solid var(--ink);padding-top:10px}
+nav a:hover{color:var(--link);border-color:var(--link)}
+main.in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--g);padding-top:36px}
 article{display:grid;grid-template-columns:clamp(140px,15vw,250px) minmax(0,1fr);gap:var(--g);align-content:start;border-top:3px solid var(--ink);padding-block:var(--g) 72px;scroll-margin-top:8px}
 .cover img{display:block;width:100%;height:auto;border:1px solid var(--line)}
 h2{font-size:clamp(30px,3vw,52px);font-weight:700;line-height:.98;letter-spacing:-.045em;margin:0 0 .3em}
@@ -63,8 +71,8 @@ footer p{margin:0 0 14px}footer>h2:first-child{border-top:3px solid var(--ink);p
 .coffee h2{margin:0 0 6px}.coffee p{margin:0;color:var(--soft)}
 footer .links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px var(--g);margin:28px 0 48px}.home{font-weight:700;margin-left:auto}
 @media(max-width:1100px){main.in{grid-template-columns:minmax(0,1fr)}article{grid-template-columns:clamp(150px,26vw,250px) minmax(0,1fr)}}
-@media(max-width:800px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav svg{aspect-ratio:1}body{font-size:17px}h1{grid-column:1/-1;font-size:12vw}header p{grid-column:1/-1;font-size:20px;padding-block:12px 0}}
-@media(max-width:560px){article{grid-template-columns:minmax(0,1fr)}.cover{width:150px}.coffee{grid-template-columns:minmax(0,1fr);gap:18px}.coffee svg{display:none}.coffee .btn{justify-self:start}}
+@media(max-width:800px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}.stage{--sh:min(52vh,94vw)}.stage button{top:auto;bottom:16px;width:48px;height:48px}.prev{left:auto;right:calc(var(--g) + 56px)}.stage p{padding-right:calc(var(--g)*2 + 112px)}body{font-size:17px}h1{grid-column:1/-1;font-size:12vw}header p{grid-column:1/-1;font-size:20px;padding-block:12px 0}}
+@media(max-width:560px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}article{grid-template-columns:minmax(0,1fr)}.cover{width:150px}.coffee{grid-template-columns:minmax(0,1fr);gap:18px}.coffee svg{display:none}.coffee .btn{justify-self:start}}
 .module header .in{display:block;padding-block:var(--g)}
 .module .graphic svg{height:clamp(240px,42vh,440px)}.module .graphic p{padding:12px var(--g) 16px}
 .module h1{font-size:clamp(42px,7.6vw,140px);line-height:.88;white-space:normal;text-wrap:balance;margin-top:.35em;padding-block:0 .14em}
@@ -91,6 +99,6 @@ footer .links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 
 <div class="topics"><section><h2><a href="analysis-1.pdf#page=2">1. Fields and the Real Numbers</a></h2><ol><li><a href="analysis-1.pdf#page=2"><span class="n">1.1</span><span>Fields and ordered fields</span><span class="p">1</span></a></li><li><a href="analysis-1.pdf#page=2"><span class="n">1.2</span><span>Sets of numbers</span><span class="p">1</span></a></li><li><a href="analysis-1.pdf#page=3"><span class="n">1.3</span><span>Properties of ordered fields</span><span class="p">2</span></a></li><li><a href="analysis-1.pdf#page=4"><span class="n">1.4</span><span>Bounds</span><span class="p">3</span></a></li><li><a href="analysis-1.pdf#page=5"><span class="n">1.5</span><span>Completeness</span><span class="p">4</span></a></li></ol></section><section><h2><a href="analysis-1.pdf#page=6">2. Sequences</a></h2><ol><li><a href="analysis-1.pdf#page=6"><span class="n">2.1</span><span>Sequences and their limits</span><span class="p">5</span></a></li><li><a href="analysis-1.pdf#page=7"><span class="n">2.2</span><span>Bounded sequences</span><span class="p">6</span></a></li><li><a href="analysis-1.pdf#page=7"><span class="n">2.3</span><span>Algebra of limits</span><span class="p">6</span></a></li><li><a href="analysis-1.pdf#page=8"><span class="n">2.4</span><span>Divergence to infinity</span><span class="p">7</span></a></li><li><a href="analysis-1.pdf#page=9"><span class="n">2.5</span><span>Monotone sequences</span><span class="p">8</span></a></li><li><a href="analysis-1.pdf#page=9"><span class="n">2.6</span><span>Subsequences and the Bolzano–Weierstrass theorem</span><span class="p">8</span></a></li></ol></section><section><h2><a href="analysis-1.pdf#page=11">3. Series</a></h2><ol><li><a href="analysis-1.pdf#page=11"><span class="n">3.1</span><span>Convergence of series</span><span class="p">10</span></a></li><li><a href="analysis-1.pdf#page=11"><span class="n">3.2</span><span>Two series we can sum exactly</span><span class="p">10</span></a></li><li><a href="analysis-1.pdf#page=12"><span class="n">3.3</span><span>Comparison tests</span><span class="p">11</span></a></li><li><a href="analysis-1.pdf#page=13"><span class="n">3.4</span><span>Absolute and conditional convergence</span><span class="p">12</span></a></li><li><a href="analysis-1.pdf#page=14"><span class="n">3.5</span><span>Ratio and root tests</span><span class="p">13</span></a></li><li><a href="analysis-1.pdf#page=14"><span class="n">3.6</span><span>Power series and the exponential function</span><span class="p">13</span></a></li></ol></section><section><h2><a href="analysis-1.pdf#page=16">4. Limits and Continuity of Functions</a></h2><ol><li><a href="analysis-1.pdf#page=16"><span class="n">4.1</span><span>Limits of functions</span><span class="p">15</span></a></li><li><a href="analysis-1.pdf#page=16"><span class="n">4.2</span><span>Continuity</span><span class="p">15</span></a></li><li><a href="analysis-1.pdf#page=17"><span class="n">4.3</span><span>Building continuous functions</span><span class="p">16</span></a></li><li><a href="analysis-1.pdf#page=18"><span class="n">4.4</span><span>Boundedness and extreme values</span><span class="p">17</span></a></li><li><a href="analysis-1.pdf#page=19"><span class="n">4.5</span><span>The intermediate value theorem</span><span class="p">18</span></a></li><li><a href="analysis-1.pdf#page=20"><span class="n">4.6</span><span>Logarithms and real powers</span><span class="p">19</span></a></li></ol></section><section><h2><a href="analysis-1.pdf#page=21">5. Differentiation</a></h2><ol><li><a href="analysis-1.pdf#page=21"><span class="n">5.1</span><span>The derivative</span><span class="p">20</span></a></li><li><a href="analysis-1.pdf#page=22"><span class="n">5.2</span><span>Rules for differentiation</span><span class="p">21</span></a></li><li><a href="analysis-1.pdf#page=23"><span class="n">5.3</span><span>Exponentials, logarithms and inverse functions</span><span class="p">22</span></a></li><li><a href="analysis-1.pdf#page=23"><span class="n">5.4</span><span>Maxima and minima</span><span class="p">22</span></a></li><li><a href="analysis-1.pdf#page=24"><span class="n">5.5</span><span>The mean value theorem</span><span class="p">23</span></a></li><li><a href="analysis-1.pdf#page=24"><span class="n">5.6</span><span>Classifying critical points</span><span class="p">23</span></a></li></ol></section><section><h2><a href="analysis-1.pdf#page=26">Summary of Key Results</a></h2></section></div>
 </main>
 <footer class="in"><p class="links"><span>Other modules: <a href="complex-analysis.html">Analysis 3</a> · <a href="algebra-3.html">Algebra 3</a> · <a href="methods-3.html">Methods 3</a> · <a href="fluid-mechanics.html">Fluid Mechanics</a> · <a href="analysis-2.html">Analysis 2 Cram Sheet</a></span><a class="home" href="https://chilapilli.github.io/">All my notes</a></p></footer>
-<script src="graphics.js?v=27107731"></script>
+<script src="graphics.js?v=1e8ff92f"></script>
 </body>
 </html>
