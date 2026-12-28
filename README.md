@@ -14,5 +14,3 @@ Typeset student notes for six maths modules at UCL.
 | Analysis 2 (MATH0004) | Dmitri Vassiliev | [Cram sheet](https://chilapilli.github.io/ucl-maths-notes/analysis-2-cram-sheet.pdf) |
 
 These are not official course material. **Spotted a typo?** [Send me an email!](mailto:chi.tsang.25@ucl.ac.uk)
-
-The website uses the TeX Gyre Pagella font (GUST Font License).
