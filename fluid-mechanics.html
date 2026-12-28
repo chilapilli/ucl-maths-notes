@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fluid Mechanics Notes 2026 (UCL MATH0015)</title>
+<title>UCL Fluid Mechanics Notes 2026 (MATH0015)</title>
 <meta name="description" content="Free 2026 student notes for UCL Fluid Mechanics (MATH0015), a 55-page PDF. Covers Kinematics, Dynamics, Two-Dimensional Motion, Open-Channel Flow and Surface Waves.">
 <link rel="canonical" href="https://chilapilli.github.io/ucl-maths-notes/fluid-mechanics.html">
-<meta property="og:title" content="Fluid Mechanics Notes 2026 (UCL MATH0015)">
+<meta property="og:title" content="UCL Fluid Mechanics Notes 2026 (MATH0015)">
 <meta property="og:description" content="Free 2026 student notes for UCL Fluid Mechanics (MATH0015), a 55-page PDF. Covers Kinematics, Dynamics, Two-Dimensional Motion, Open-Channel Flow and Surface Waves.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://chilapilli.github.io/ucl-maths-notes/fluid-mechanics.html">
 <meta property="og:image" content="https://chilapilli.github.io/ucl-maths-notes/fluid-mechanics.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "Fluid Mechanics Notes 2026 (UCL MATH0015)", "description": "Free 2026 student notes for UCL Fluid Mechanics (MATH0015), a 55-page PDF. Covers Kinematics, Dynamics, Two-Dimensional Motion, Open-Channel Flow and Surface Waves.", "url": "https://chilapilli.github.io/ucl-maths-notes/fluid-mechanics.html", "inLanguage": "en-GB", "isAccessibleForFree": true, "datePublished": "2026", "educationalLevel": "Undergraduate", "image": "https://chilapilli.github.io/ucl-maths-notes/fluid-mechanics.png", "author": {"@type": "Person", "name": "Matthew Tsang"}, "encoding": {"@type": "MediaObject", "contentUrl": "https://chilapilli.github.io/ucl-maths-notes/fluid-mechanics.pdf", "encodingFormat": "application/pdf"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "UCL Fluid Mechanics Notes 2026 (MATH0015)", "description": "Free 2026 student notes for UCL Fluid Mechanics (MATH0015), a 55-page PDF. Covers Kinematics, Dynamics, Two-Dimensional Motion, Open-Channel Flow and Surface Waves.", "url": "https://chilapilli.github.io/ucl-maths-notes/fluid-mechanics.html", "inLanguage": "en-GB", "isAccessibleForFree": true, "datePublished": "2026", "educationalLevel": "Undergraduate", "image": "https://chilapilli.github.io/ucl-maths-notes/fluid-mechanics.png", "author": {"@type": "Person", "name": "Matthew Tsang"}, "encoding": {"@type": "MediaObject", "contentUrl": "https://chilapilli.github.io/ucl-maths-notes/fluid-mechanics.pdf", "encodingFormat": "application/pdf"}}</script>
 <style>
 /* Swiss, like the sister sites: one grotesque, one grid, one flat colour. This one is navy, edge to edge. */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f4f4f4);--soft:light-dark(#595959,#a6a6a6);--link:light-dark(#1e3e6e,#a9c6f5);--line:light-dark(#d4d4d4,#363636);--hero:#1e3e6e;--btn:light-dark(#1e3e6e,#a9c6f5);--btnink:light-dark(#fff,#111);--g:clamp(16px,1.7vw,28px)}
@@ -27,17 +27,20 @@ header{background:var(--hero);color:#fff}
 header .in{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);align-items:end;padding-top:calc(var(--g)*1.5)}
 h1{grid-column:1/10;font-size:clamp(46px,9.1vw,168px);font-weight:700;line-height:.8;letter-spacing:-.06em;margin:0 0 0 -.05em;padding-block:.08em .1em;white-space:nowrap}
 header p{grid-column:10/13;margin:0;font-size:clamp(17px,1.45vw,23px);line-height:1.25;text-wrap:balance;padding-bottom:.55em}
-.flow{position:relative;height:clamp(260px,46vh,500px);margin-top:var(--g);overflow:hidden;cursor:crosshair;touch-action:pan-y}
-.flow svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.flow .dye path{stroke-width:9;stroke-dasharray:0 92;opacity:0;transition:opacity .5s}
-.flow.on .dye path{opacity:1}
-.flow p{position:absolute;left:var(--g);bottom:calc(var(--g)*.7);padding:3px 8px 3px 0;font-size:16px;background:var(--hero);pointer-events:none;transition:opacity .3s}
-.flow.on p,.flow.off p{opacity:0}
-.touch{display:none}@media(hover:none){.mouse{display:none}.touch{display:inline}}
-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--g);padding-block:var(--g)}
-nav a{font-weight:700;font-size:clamp(16px,1.45vw,23px);line-height:1.1;letter-spacing:-.02em;text-decoration:none;border-top:3px solid var(--ink);padding-top:10px}
-nav a:hover{color:var(--link);border-color:var(--link)}
-main.in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--g);padding-top:36px}
+.graphic svg{display:block;width:100%;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;overflow:hidden}
+.graphic .solid,.graphic text{fill:var(--hero)}.graphic .tint{fill:#fff;fill-opacity:.2;stroke:none}.graphic .hollow{stroke:var(--hero)}
+.graphic text{fill:#fff;stroke:none;font:italic 700 30px "Helvetica Neue",Helvetica,Arial,sans-serif}
+.graphic .dye{opacity:0;transition:opacity .5s}.graphic.on .dye{opacity:1}
+.graphic{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin-top:var(--g);border-block:1px solid #7d90b0;background:#7d90b0}
+nav a{background:var(--hero);text-decoration:none;padding-bottom:14px}
+nav a:focus-visible{outline-offset:-5px}
+nav svg{aspect-ratio:8/5}
+nav b,nav span{display:block;padding-inline:var(--g)}
+nav b{font-size:clamp(19px,1.8vw,30px);line-height:1.1;letter-spacing:-.03em;padding-top:12px}
+nav span{font-size:clamp(15px,1.15vw,18px);line-height:1.35;padding-top:3px}
+nav a:hover b{text-decoration:underline;text-decoration-thickness:2px}
+main.in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--g);padding-top:48px}
 article{display:grid;grid-template-columns:clamp(140px,15vw,250px) minmax(0,1fr);gap:var(--g);align-content:start;border-top:3px solid var(--ink);padding-block:var(--g) 72px;scroll-margin-top:8px}
 .cover img{display:block;width:100%;height:auto;border:1px solid var(--line)}
 h2{font-size:clamp(30px,3vw,52px);font-weight:700;line-height:.98;letter-spacing:-.045em;margin:0 0 .3em}
@@ -59,10 +62,11 @@ footer p{margin:0 0 14px}footer>h2:first-child{border-top:3px solid var(--ink);p
 .coffee svg{width:72px;height:72px}
 .coffee h2{margin:0 0 6px}.coffee p{margin:0;color:var(--soft)}
 footer .links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px var(--g);margin:28px 0 48px}.home{font-weight:700;margin-left:auto}
-@media(max-width:1100px){main.in{grid-template-columns:minmax(0,1fr)}article{grid-template-columns:clamp(150px,26vw,250px) minmax(0,1fr)}nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:800px){body{font-size:17px}h1{grid-column:1/-1;font-size:12vw}header p{grid-column:1/-1;font-size:20px;padding-block:12px 0}}
-@media(max-width:560px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}article{grid-template-columns:minmax(0,1fr)}.cover{width:150px}.coffee{grid-template-columns:minmax(0,1fr);gap:18px}.coffee svg{display:none}.coffee .btn{justify-self:start}}
-.module header .in{display:block;padding-block:var(--g) calc(var(--g)*1.3)}
+@media(max-width:1100px){main.in{grid-template-columns:minmax(0,1fr)}article{grid-template-columns:clamp(150px,26vw,250px) minmax(0,1fr)}}
+@media(max-width:800px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav svg{aspect-ratio:1}body{font-size:17px}h1{grid-column:1/-1;font-size:12vw}header p{grid-column:1/-1;font-size:20px;padding-block:12px 0}}
+@media(max-width:560px){article{grid-template-columns:minmax(0,1fr)}.cover{width:150px}.coffee{grid-template-columns:minmax(0,1fr);gap:18px}.coffee svg{display:none}.coffee .btn{justify-self:start}}
+.module header .in{display:block;padding-block:var(--g)}
+.module .graphic svg{height:clamp(240px,42vh,440px)}.module .graphic p{padding:12px var(--g) 16px}
 .module h1{font-size:clamp(42px,7.6vw,140px);line-height:.88;white-space:normal;text-wrap:balance;margin-top:.35em;padding-block:0 .14em}
 .module header p{padding:0;font-size:clamp(17px,1.45vw,23px)}
 .module main.in{grid-template-columns:repeat(12,minmax(0,1fr));padding-block:calc(var(--g)*1.4) 56px;align-items:start}
@@ -79,12 +83,14 @@ footer .links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 
 <p><a href="./">UCL Maths Notes</a></p>
 <h1>Fluid Mechanics Notes</h1>
 <p>UCL MATH0015 · 2026 · Lectures by Dr. Fox Radjen</p>
-</div></header>
+</div>
+<div class="graphic" data-graphic="flow"><p class="in">Flow past a cylinder</p></div></header>
 <main class="in">
 <div class="side"><a class="cover" href="fluid-mechanics.pdf"><img src="fluid-mechanics.png?v=4999bd4f" alt="First page of the Fluid Mechanics PDF" width="744" height="1053"></a>
 <p class="acts"><a class="btn" href="fluid-mechanics.pdf">Read the notes</a><a class="btn alt" href="fluid-mechanics.pdf" download>Download PDF</a><span>55 pages</span></p></div>
 <div class="topics"><section><h2><a href="fluid-mechanics.pdf#page=2">Notation and Conventions</a></h2></section><section><h2><a href="fluid-mechanics.pdf#page=3">1. Kinematics</a></h2><ol><li><a href="fluid-mechanics.pdf#page=3"><span class="n">1.1</span><span>The Continuum Model</span><span class="p">2</span></a></li><li><a href="fluid-mechanics.pdf#page=3"><span class="n">1.2</span><span>Visualising Fluid Flow</span><span class="p">2</span></a></li><li><a href="fluid-mechanics.pdf#page=4"><span class="n">1.3</span><span>The Material Derivative</span><span class="p">3</span></a></li><li><a href="fluid-mechanics.pdf#page=6"><span class="n">1.4</span><span>Control Volumes and Conservation of Mass</span><span class="p">5</span></a></li><li><a href="fluid-mechanics.pdf#page=8"><span class="n">1.5</span><span>Local Motion of a Fluid Element</span><span class="p">7</span></a></li><li><a href="fluid-mechanics.pdf#page=10"><span class="n">1.6</span><span>The Inviscid Approximation</span><span class="p">9</span></a></li></ol></section><section><h2><a href="fluid-mechanics.pdf#page=12">2. Dynamics</a></h2><ol><li><a href="fluid-mechanics.pdf#page=12"><span class="n">2.1</span><span>Forces in an Inviscid Fluid</span><span class="p">11</span></a></li><li><a href="fluid-mechanics.pdf#page=12"><span class="n">2.2</span><span>Euler’s Equation of Motion</span><span class="p">11</span></a></li><li><a href="fluid-mechanics.pdf#page=14"><span class="n">2.3</span><span>Hydrostatics</span><span class="p">13</span></a></li><li><a href="fluid-mechanics.pdf#page=15"><span class="n">2.4</span><span>Vorticity and Circulation</span><span class="p">14</span></a></li><li><a href="fluid-mechanics.pdf#page=17"><span class="n">2.5</span><span>Bernoulli’s Equation</span><span class="p">16</span></a></li><li><a href="fluid-mechanics.pdf#page=18"><span class="n">2.6</span><span>Viscous Flow</span><span class="p">17</span></a></li></ol></section><section><h2><a href="fluid-mechanics.pdf#page=21">3. Two-Dimensional Motion</a></h2><ol><li><a href="fluid-mechanics.pdf#page=21"><span class="n">3.1</span><span>The Streamfunction</span><span class="p">20</span></a></li><li><a href="fluid-mechanics.pdf#page=23"><span class="n">3.2</span><span>The Velocity Potential</span><span class="p">22</span></a></li><li><a href="fluid-mechanics.pdf#page=24"><span class="n">3.3</span><span>The Complex Potential</span><span class="p">23</span></a></li><li><a href="fluid-mechanics.pdf#page=24"><span class="n">3.4</span><span>Elementary Two-Dimensional Flows</span><span class="p">23</span></a></li><li><a href="fluid-mechanics.pdf#page=26"><span class="n">3.5</span><span>Superposition and the Method of Images</span><span class="p">25</span></a></li><li><a href="fluid-mechanics.pdf#page=28"><span class="n">3.6</span><span>Flow Around a Circular Cylinder</span><span class="p">27</span></a></li><li><a href="fluid-mechanics.pdf#page=32"><span class="n">3.7</span><span>Induced Motion of Point Vortices</span><span class="p">31</span></a></li></ol></section><section><h2><a href="fluid-mechanics.pdf#page=34">4. Open-Channel Flow</a></h2><ol><li><a href="fluid-mechanics.pdf#page=34"><span class="n">4.1</span><span>The Shallow Flow Model</span><span class="p">33</span></a></li><li><a href="fluid-mechanics.pdf#page=36"><span class="n">4.2</span><span>A Horizontal Channel of Constant Width</span><span class="p">35</span></a></li><li><a href="fluid-mechanics.pdf#page=38"><span class="n">4.3</span><span>Channels of Variable Width or Bed Height</span><span class="p">37</span></a></li><li><a href="fluid-mechanics.pdf#page=40"><span class="n">4.4</span><span>Hydraulic Jumps</span><span class="p">39</span></a></li><li><a href="fluid-mechanics.pdf#page=42"><span class="n">4.5</span><span>Bores</span><span class="p">41</span></a></li></ol></section><section><h2><a href="fluid-mechanics.pdf#page=43">5. Surface Waves</a></h2><ol><li><a href="fluid-mechanics.pdf#page=43"><span class="n">5.1</span><span>The Free-Surface Problem</span><span class="p">42</span></a></li><li><a href="fluid-mechanics.pdf#page=44"><span class="n">5.2</span><span>Small-Amplitude Gravity Waves</span><span class="p">43</span></a></li><li><a href="fluid-mechanics.pdf#page=46"><span class="n">5.3</span><span>Phase and Group Velocity</span><span class="p">45</span></a></li><li><a href="fluid-mechanics.pdf#page=47"><span class="n">5.4</span><span>Particle Paths</span><span class="p">46</span></a></li><li><a href="fluid-mechanics.pdf#page=49"><span class="n">5.5</span><span>Standing Waves</span><span class="p">48</span></a></li><li><a href="fluid-mechanics.pdf#page=50"><span class="n">5.6</span><span>Waves in Two Horizontal Dimensions</span><span class="p">49</span></a></li><li><a href="fluid-mechanics.pdf#page=51"><span class="n">5.7</span><span>Surface Tension and Capillary–Gravity Waves</span><span class="p">50</span></a></li></ol></section><section><h2><a href="fluid-mechanics.pdf#page=52">Appendix A: Vector Calculus Reference</a></h2></section><section><h2><a href="fluid-mechanics.pdf#page=53">Appendix B: Complex Variable Reference</a></h2></section><section><h2><a href="fluid-mechanics.pdf#page=54">Formula Sheet</a></h2></section></div>
 </main>
 <footer class="in"><p class="links"><span>Other modules: <a href="complex-analysis.html">Analysis 3</a> · <a href="algebra-3.html">Algebra 3</a> · <a href="methods-3.html">Methods 3</a> · <a href="analysis-1.html">Analysis 1</a> · <a href="analysis-2.html">Analysis 2 Cram Sheet</a></span><a class="home" href="https://chilapilli.github.io/">All my notes</a></p></footer>
+<script src="graphics.js?v=27107731"></script>
 </body>
 </html>
