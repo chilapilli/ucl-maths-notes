@@ -26,20 +26,28 @@
     },
 
     /* Algebra 3: the determinant is the signed area of the parallelogram on the columns.
-       The first column stays at (3, 1) and the cursor holds the second. One grid square has area 1. */
+       Either arrow can be dragged by its tip, and stays where it is left. One grid square has area 1. */
     determinant(add) {
-      const U = 62, P = [3, 1];
+      const U = 62, V = [[3, 1], [-1, 2]];      // the two columns
       const grid = add("path", { "stroke-width": 1.2, opacity: 0.4 }), area = add("path", { class: "tint" }), sides = add("path", { "stroke-dasharray": "2 9" });
-      const arrows = add("path", { "stroke-width": 5 }), brackets = add("path", { "stroke-width": 3 });
+      const grips = add("path", { "stroke-width": 40, opacity: 0.22 }), arrows = add("path", { "stroke-width": 5 }), brackets = add("path", { "stroke-width": 3 });
       const label = () => add("text", { style: "font-style:normal", "text-anchor": "middle" });
       const cells = [label(), label(), label(), label()], det = label(), value = label();
-      det.textContent = "det"; cells[0].textContent = P[0]; cells[2].textContent = P[1];
+      det.textContent = "det";
       const show = v => (Math.abs(v) < 0.05 ? 0 : v).toFixed(1).replace("-", "\u2212");
       const put = (e, x, y) => { e.setAttribute("x", x); e.setAttribute("y", y); };
       const wide = s => s.half > 470, origin = s => wide(s) ? [140, 40] : [-60, 50];
-      return { home: s => [origin(s)[0] - U, origin(s)[1] - 2 * U], draw(s, x, y) {
+      let held = -1;
+      const pull = s => { if (held < 0) return; const [ox, oy] = origin(s); V[held] = [clamp((s.gx - ox) / U, wide(s) ? -4.2 : -2.4, wide(s) ? 5.5 : 4.2), clamp((oy - s.gy) / U, -2.9, 3.1)]; };
+      const nearest = (s, most) => { let best = -1; (s.tips || []).forEach((t, i) => { const d = Math.hypot(s.gx - t[0], s.gy - t[1]); if (d < most) { most = d; best = i; } }); return best; };
+      return { home: s => [origin(s)[0] - U, origin(s)[1] - 2 * U], hands: true,
+        near: s => nearest(s, 55) < 0 ? "" : "grab",
+        down(s) { held = nearest(s, s.demo ? 999 : 55); return held >= 0; },
+        up(s) { pull(s); held = -1; },
+        draw(s) {
         const [ox, oy] = origin(s), at = (u, v) => [ox + U * u, oy - U * v];
-        const a = clamp((x - ox) / U, wide(s) ? -4.2 : -2.6, wide(s) ? 5.5 : 2.6), b = clamp((oy - y) / U, -2.9, 3.1);
+        pull(s);
+        const [P, [a, b]] = V; s.tips = V.map(v => at(...v)); grips.setAttribute("d", dots(s.tips));
         const arrow = (u, v) => {
           const tip = at(u, v), t = Math.atan2(v, u), l = Math.min(16, U * Math.hypot(u, v) / 2);
           return line([at(0, 0), tip]) + line([t + 2.6, 0, t - 2.6].map((q, i) => i === 1 ? tip : [tip[0] + l * Math.cos(q), tip[1] - l * Math.sin(q)]));
@@ -49,8 +57,8 @@
         area.setAttribute("d", line([at(0, 0), at(...P), at(P[0] + a, P[1] + b), at(a, b)]) + "Z");
         sides.setAttribute("d", line([at(...P), at(P[0] + a, P[1] + b), at(a, b)]));
         arrows.setAttribute("d", arrow(...P) + arrow(a, b));
-        const tenth = v => Math.round(v * 10) / 10, d = show(P[0] * tenth(b) - P[1] * tenth(a));   // agrees with the entries shown
-        cells[1].textContent = show(a); cells[3].textContent = show(b);
+        const tenth = v => Math.round(v * 10) / 10, d = show(tenth(P[0]) * tenth(b) - tenth(P[1]) * tenth(a));   // agrees with the entries shown
+        cells[0].textContent = show(P[0]); cells[2].textContent = show(P[1]); cells[1].textContent = show(a); cells[3].textContent = show(b);
         if (wide(s)) {
           const m = -350;
           put(det, m - 105, 10); put(value, m + 142, 10); value.textContent = "= " + d;
@@ -63,8 +71,9 @@
       } };
     },
 
-    /* Methods 3: a chain of fixed length. The right end can be dragged, and the cursor holds the chain up
-       when it comes up underneath it. Every free stretch is a catenary, y = a cosh(x/a). */
+    /* Methods 3: a chain of fixed length, strung with beads. Any bead can be pinned up: click it, or lift the chain
+       from underneath and pause. Supports stay put until they are clicked again, and they and the right end can be dragged.
+       Every free stretch is a catenary, y = a cosh(x/a). */
     catenary(add) {
       const FLOOR = 194, TOP = -185;
       add("path", { d: `M-9999 ${FLOOR + 7}H9999`, "stroke-width": 1.4, opacity: 0.5 });
@@ -91,70 +100,109 @@
         } };
       }
 
-      let half = 0, L = 0, A, B, dragging = false, before = null;
-      let hold = null;                      // { at: [x, y], s: length to its left, fall: speed once let go }
-      const nearEnd = s => B && Math.hypot(s.gx - B[0], s.gy - B[1]) < 48;
+      let half = 0, L = 0, n = 0, A, B, before = null, drag = null;
+      let pins = [];                        // { i: which bead, at: [x, y], hover: still on the cursor, fall: speed once let go }
+      let beads = [];
+      const shaded = [["stroke-width", 27], ["stroke-width", 19, "hollow"], ["stroke-width", 9]].map(([k, w, c]) => add("path", { [k]: w, ...(c ? { class: c } : {}) }));
+      const dist = (p, r) => Math.hypot(p[0] - r[0], p[1] - r[1]);
 
-      /* Both sides of the held point, letting chain slide over it if one side is too short. Null if it cannot be held. */
-      function split(P, s) {
-        const d1 = 1.004 * Math.hypot(P[0] - A[0], P[1] - A[1]) + 0.5, d2 = 1.004 * Math.hypot(P[0] - B[0], P[1] - B[1]) + 0.5;
-        if (d1 + d2 > L) return null;
-        const l = clamp(s, d1, L - d2), left = hang(A, P, l), right = hang(P, B, L - l);
-        return left.wq + right.wp > 0 ? { l, left, right } : null;      // the point can only push up
-      }
+      /* The nearest place to p that is on the page and within reach of the supports on either side. */
+      const reach = (p, i) => {
+        const l = pins.filter(o => o.i < i).at(-1), r = pins.find(o => o.i > i), ends = [[l ? l.at : A, i - (l ? l.i : 0)]];
+        if (r || i < n) ends.push([r ? r.at : B, (r ? r.i : n) - i]);
+        let [x, y] = p;
+        for (let k = 0; k < 40; k++) {
+          for (const [e, links] of ends) { const far = Math.hypot(x - e[0], y - e[1]), most = 0.985 * links * L / n; if (far > most) { x = e[0] + (x - e[0]) * most / far; y = e[1] + (y - e[1]) * most / far; } }
+          x = clamp(x, 24 - half, half - 24); y = clamp(y, -205, FLOOR);
+        }
+        return [x, y];
+      };
+      const clear = p => half > 420 && Math.abs(p[0]) > half - 115 && Math.abs(p[1]) < 62 ? [p[0], p[1] < 0 ? -62 : 62] : p;      // not under the arrow buttons
+      const closest = (s, list, most) => { let best = null; for (const o of list) { const d = dist([s.gx, s.gy], o.at); if (d < most) { most = d; best = o; } } return best; };
+      const target = s => {                 // what a press here would take hold of
+        if (!B) return null;
+        const d = dist([s.gx, s.gy], B); if (d < 28) return { end: true };
+        const pin = closest(s, pins.filter(o => !o.fall), 27); if (pin) return { pin };
+        const bead = closest(s, beads.filter(o => !pins.some(q => q.i === o.i)), 24); if (bead) return { bead };
+        return d < 48 ? { end: true } : null;
+      };
+      const pull = now => {
+        if (!drag) return;
+        if (dist(now, drag.from) > 6) drag.moved = true;
+        if (drag.moved) { if (drag.end) B = reach(clear([now[0], Math.min(now[1], 170)]), n); else drag.pin.at = reach(clear(now), drag.pin.i); }
+      };
+      const pinUp = pin => { pins = [...pins.filter(o => o.i !== pin.i), pin].sort((a, b) => a.i - b.i); return pin; };
 
-      /* Where the move from p to q comes up through the chain, as a length along it. */
-      function caught(chain, p, q) {
-        const n = 160, dx = q[0] - p[0], dy = q[1] - p[1];
+      /* Where the move from p to q comes up through the chain, as a number of beads along it. */
+      function caught(at, p, q) {
+        const m = 200, dx = q[0] - p[0], dy = q[1] - p[1];
         if (dy >= 0) return null;
-        for (let i = 0, a = chain.at(0); i < n; i++) {
-          const b = chain.at(L * (i + 1) / n), ex = b[0] - a[0], ey = b[1] - a[1], det = dx * ey - dy * ex;
+        for (let i = 0, a = at(0); i < m; i++) {
+          const b = at(L * (i + 1) / m), ex = b[0] - a[0], ey = b[1] - a[1], det = dx * ey - dy * ex;
           const t = ((a[0] - p[0]) * ey - (a[1] - p[1]) * ex) / det, r = ((a[0] - p[0]) * dy - (a[1] - p[1]) * dx) / det;
-          if (det && t >= 0 && t <= 1 && r >= 0 && r <= 1) return L * (i + r) / n;
+          if (det && t >= 0 && t <= 1 && r >= 0 && r <= 1) return n * (i + r) / m;
           a = b;
         }
         return null;
       }
 
+      /* The whole chain: one stretch between each pair of neighbouring supports. */
+      function string() {
+        const nodes = [{ i: 0, at: A }, ...pins, { i: n, at: B }], parts = nodes.slice(1).map((o, k) => hang(nodes[k].at, o.at, (o.i - nodes[k].i) * L / n));
+        const at = l => { let k = 0; while (k < parts.length - 1 && l > nodes[k + 1].i * L / n) k++; return parts[k].at(clamp(l - nodes[k].i * L / n, 0, parts[k].len)); };
+        return { at, up: k => parts[k].wq + parts[k + 1].wp };      // up(k): the weight that support k carries
+      }
+
       return {
         home: () => [0, 0],
-        near: nearEnd,
-        down(s) { dragging = nearEnd(s); if (dragging) hold = null; return dragging; },
-        up() { dragging = false; before = null; },
+        near: s => { const t = target(s); return t ? t.bead ? "pointer" : "grab" : ""; },
+        down(s) {
+          drag = target(s); if (s.demo) { const bead = closest(s, beads, 999); drag = bead && { bead }; }
+          if (!drag) return false;
+          drag.from = [s.gx, s.gy];
+          if (drag.bead) { drag.pin = pinUp({ i: drag.bead.i, at: drag.bead.at, demo: Boolean(s.demo) }); drag.fresh = true; }
+          else if (drag.pin?.hover) { drag.pin.hover = false; drag.fresh = true; }
+          return true;
+        },
+        up(s) { pull([s.gx, s.gy]); if (drag?.pin && !drag.fresh && !drag.moved) drag.pin.fall = 1; drag = null; before = null; },
         draw(s, x, y, dt, active) {
           if (half !== s.half) {
-            half = s.half; hold = null;
+            half = s.half; pins = []; drag = null;
             const W = half - (half > 420 ? 50 : 30), u = solve(u => W * (Math.cosh(u) - 1) / u, 260, 0.01, 9);
-            A = [-W, TOP]; B = [W, TOP]; L = 2 * W * Math.sinh(u) / u;
+            A = [-W, TOP]; B = [W, TOP]; L = 2 * W * Math.sinh(u) / u; n = Math.round(L / 28);
           }
-          if (dragging) {
-            const ex = clamp(s.gx, 24 - half, half - 24);
-            let ey = clamp(s.gy, -205, 170);
-            if (half > 420 && Math.abs(ex) > half - 115 && Math.abs(ey) < 62) ey = ey < 0 ? -62 : 62;      // keep clear of the arrow buttons
-            const dx = ex - A[0], dy = ey - A[1], k = Math.min(1, 0.99 * L / Math.hypot(dx, dy));
-            B = [A[0] + dx * k, A[1] + dy * k];
+          const now = active ? [s.gx, s.gy] : null;
+          if (now) pull(now);
+          let chain = string();
+          if (!drag && !s.demo && now && before && !pins.some(o => o.hover || dist(o.at, now) < 40)) {      // the cursor lifts the chain
+            const b = caught(chain.at, before, now), i = b === null ? 0 : clamp(Math.round(b), 1, n - 1);
+            if (i && !pins.some(o => o.i === i)) pinUp({ i, at: now, hover: true, rest: 0, mark: now });
           }
-          let parts = null;
-          const now = active && !dragging ? [s.gx, s.gy] : null, free = hang(A, B, L);
-          if (!hold && now && before) {
-            const l = caught(free, before, now);
-            if (l !== null) hold = { at: now, s: l, fall: 0 };
+          for (const o of [...pins]) {
+            if (o.demo && !(active && s.demo) && !o.fall) { o.hover = false; o.fall = 1; }      // left over from the demonstration
+            if (o.hover && !now) o.hover = false;
+            if (o.hover) {
+              o.at = reach(now, o.i);
+              if (dist(now, o.mark) > 9) { o.mark = now; o.rest = 0; } else o.rest += dt;
+              if (dist(now, o.at) > 45) { o.hover = false; o.fall = 1; } else if (o.rest > 0.35) { o.hover = false; o.at = reach(clear(o.at), o.i); }
+            }
+            if (o.fall) {
+              o.fall += 2600 * dt; const to = [o.at[0], o.at[1] + o.fall * dt], got = reach(to, o.i);
+              if (dist(to, got) > 2) o.gone = true; else o.at = got;
+            }
           }
-          if (hold) {
-            if (now && !hold.fall && split(now, hold.s)) hold.at = now;
-            else if (now && !hold.fall && now[1] > hold.at[1]) hold = null;      // lowered it back to rest
-            else { hold.fall += 2600 * dt + 1; hold.at = [hold.at[0], hold.at[1] + hold.fall * dt]; }
-          }
-          if (hold) { parts = split(hold.at, hold.s); if (parts) hold.s = parts.l; else hold = null; }
-          before = now;
-          const chain = parts ? l => l < parts.l ? parts.left.at(l) : parts.right.at(l - parts.l) : free.at;
-          const n = Math.round(L / 28);
-          rope.setAttribute("d", line([...range(0, L, 240), ...(parts ? [parts.l] : [])].sort((a, b) => a - b).map(chain)));
-          links.setAttribute("d", dots(range(0, L, n).map(chain)));
+          pins = pins.filter(o => !o.gone); chain = string();
+          const idle = pins.filter((o, k) => (o.fall || o.hover) && chain.up(k) <= 0);      // back at rest, so it carries nothing
+          if (idle.length) { pins = pins.filter(o => !idle.includes(o)); chain = string(); }
+          before = drag ? null : now;
+          rope.setAttribute("d", line([...range(0, L, 240), ...pins.map(o => o.i * L / n)].sort((a, b) => a - b).map(chain.at)));
+          beads = range(0, n, n).slice(1, -1).map(i => ({ i, at: chain.at(i * L / n) })); s.beads = beads;
+          links.setAttribute("d", dots([A, ...beads.map(o => o.at), B]));
           fixed.setAttribute("d", dots([A])); core.setAttribute("d", dots([B]));
           handle.setAttribute("cx", B[0]); handle.setAttribute("cy", B[1]);
-          peg.setAttribute("d", parts && !hold.fall ? dots([hold.at]) : "");
-          return Boolean(hold && hold.fall);
+          const over = now && !drag && !s.demo ? target(s)?.bead : null; peg.setAttribute("d", over ? dots([over.at]) : "");      // the bead a click would pin
+          const held = dots(pins.filter(o => !o.fall).map(o => o.at)); shaded.forEach(e => e.setAttribute("d", held));
+          return pins.some(o => o.fall || o.hover);
         }
       };
     },
@@ -238,53 +286,56 @@
   };
 
   /* On the home page a pretend cursor plays with the drawing, so that people see it moves. It comes back every few seconds,
-     and on every new drawing, until somebody has had a proper go themselves. Each list is where it goes, starting from home. */
+     and on every new drawing, until somebody has had a proper go themselves. Each list is where it goes. A third entry of 1 means
+     that it is holding on from there, and a function is worked out only when it gets close. */
   const TOUR = {
     mobius: () => [[70, -50], [-120, -70], [-60, 120], [130, 70], [70, -50]],
-    determinant: (s, [x, y]) => { const k = Math.min(1, s.half / 420); return [[x, y], [x + 150 * k, y - 10], [x + 60 * k, y + 170], [x - 130 * k, y - 30], [x, y]]; },
-    catenary: () => [[0, 165], [0, 150], [0, -60], [-110, -100], [90, -70], [60, -40]],
+    determinant: s => { const [p, r] = s.tips, k = s.half > 470 ? 1 : 0.6, by = (t, u, v, on) => [t[0] + u, t[1] + v, on]; return [by(r, 30, 60), by(r, 0, 0, 1), by(r, 130 * k, -30, 1), by(r, -50 * k, 70, 1), by(r, 0, 0), by(p, 0, 0, 1), by(p, -90 * k, -110, 1), by(p, 20 * k, 90, 1), by(p, 0, 0)]; },
+    catenary: s => { const bead = f => s.beads.reduce((a, b) => Math.abs(b.at[0] - f * s.half) < Math.abs(a.at[0] - f * s.half) ? b : a).at, to = (f, v, on) => () => { const [x, y] = bead(f); return [x, y + v, on]; }; return [to(-0.3, 60), to(-0.3, 0, 1), to(-0.3, -110, 1), to(-0.3, -110), to(0.3, 50), to(0.3, 0, 1), to(0.3, -90, 1), to(0.3, -90), to(0.1, 60)]; },
     flow: (s, [x, y]) => { const k = Math.min(1, s.half / 600); return [[x, y], [x - 170 * k, y - 95], [x - 330 * k, y + 60], [x - 90 * k, y + 100], [x, y]]; },
     limit: () => [[0, -58], [30, -175], [-20, -30], [20, -120], [0, -58]],
     sums: s => [[-0.45, 0], [0.1, -40], [0.62, 10], [-0.1, 40], [-0.45, 0]].map(([u, v]) => [u * s.half, v])
   };
   let played = false;
-  const guide = (box, svg, s, home, aim, rest) => {
+  const guide = (box, svg, s, home, aim, rest, press) => {
     const make = (tag, attrs, into) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); into.append(e); return e; };
     const touch = matchMedia("(hover: none)").matches, g = make("g", { opacity: 0, "pointer-events": "none" }, svg), ring = make("circle", { "stroke-width": 3 }, g);
     const tag = make("g", {}, g), plate = make("rect", { height: 40, y: -20, fill: "#fff", stroke: "none" }, tag), word = make("text", { y: 7, style: "font:700 20px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:var(--hero)" }, tag);
-    word.textContent = touch ? "Slide your finger here" : "Move your mouse here";
+    word.textContent = { determinant: "Drag either arrow", catenary: "Drag any bead" }[box.dataset.graphic] || (touch ? "Slide your finger here" : "Move your mouse here");
     if (touch) make("circle", { r: 19, fill: "#fff", "fill-opacity": 0.9, stroke: "var(--hero)", "stroke-width": 3 }, g);
     else make("path", { d: "M0 0V34L8 26.5L14 40L21 37L15 24H26Z", fill: "#fff", stroke: "var(--hero)", "stroke-width": 2.5 }, g);
-    const LONG = 5.2;
-    let timer = 0, frame = 0, t = 0, last = 0, far = 0, seen = null;
+    const LONG = { catenary: 7.5, determinant: 7.5 }[box.dataset.graphic] || 5.2;
+    let pts = [], down = false, timer = 0, frame = 0, t = 0, last = 0, far = 0, seen = null;
     const show = (x, y, alpha) => {
       const k = clamp(H * 2 / (svg.clientHeight || 460), 1, 1.4), w = word.getComputedTextLength() + 28, left = x + (w + 44) * k > s.half - (s.half > 420 ? 110 : 8);
       g.setAttribute("opacity", alpha); g.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k})`);
       plate.setAttribute("width", w); word.setAttribute("x", 14);
       const at = clamp(touch ? -w / 2 : left ? -w - 22 : 36, (-s.half + 8 - x) / k, (s.half - 8 - x) / k - w); tag.setAttribute("transform", `translate(${at.toFixed(1)} ${!touch ? 22 : y > 60 ? -50 : 50})`);      // clear of the pretend finger
     };
-    const stop = () => { cancelAnimationFrame(frame); clearTimeout(timer); frame = 0; g.setAttribute("opacity", 0); };
+    const hold = on => { if (on !== down) { down = on; press(on); } };
+    const stop = () => { hold(false); cancelAnimationFrame(frame); clearTimeout(timer); frame = 0; g.setAttribute("opacity", 0); };
     const later = wait => { clearTimeout(timer); if (!played) timer = setTimeout(play, wait * 1000); };
     const run = now => {
       t += clamp((now - last) / 1000, 0, 0.05); last = now;
       if (!svg.clientHeight) { stop(); return; }
       if (t >= LONG) { stop(); rest(); later(4); return; }
-      const pts = TOUR[box.dataset.graphic](s, home()), n = pts.length - 1, u = clamp((t - 0.7) / (LONG - 1.2), 0, 1) * n, i = Math.min(n - 1, Math.floor(u)), f = u - i;
-      const P = d => pts[clamp(i + d, 0, n)], mix = c => { const a = P(-1)[c], b = P(0)[c], e = P(1)[c], z = P(2)[c]; return b + 0.5 * f * (e - a + f * (2 * a - 5 * b + 4 * e - z + f * (3 * (b - e) + z - a))); };      // a smooth curve through the points
+      const n = pts.length - 1, u = clamp((t - 0.7) / (LONG - 1.2), 0, 1) * n, i = Math.min(n - 1, Math.floor(u)), f = u - i;
+      for (let k = 0; k <= Math.min(n, i + 1); k++) if (typeof pts[k] === "function") pts[k] = pts[k]();
+      const P = d => { const o = pts[clamp(i + d, 0, n)]; return typeof o === "function" ? pts[i + 1] : o; }, mix = c => { const a = P(-1)[c], b = P(0)[c], e = P(1)[c], z = P(2)[c]; return b + 0.5 * f * (e - a + f * (2 * a - 5 * b + 4 * e - z + f * (3 * (b - e) + z - a))); };      // a smooth curve through the points
       const x = mix(0), y = mix(1), pulse = clamp(t / 0.9, 0, 1);
-      aim(x, y); show(x, y, Math.min(1, t / 0.35, (LONG - t) / 0.35)); ring.setAttribute("r", 8 + 60 * pulse); ring.setAttribute("opacity", 1 - pulse);
+      aim(x, y); hold(Boolean(pts[i][2])); show(x, y, Math.min(1, t / 0.35, (LONG - t) / 0.35)); ring.setAttribute("r", 8 + 60 * pulse); ring.setAttribute("opacity", 1 - pulse);
       frame = requestAnimationFrame(run);
     };
     const play = () => {
       if (played || !svg.clientHeight) return;
       const r = svg.getBoundingClientRect(); if (r.bottom < 120 || r.top > innerHeight - 120) { later(2); return; }
       if (still.matches) { const [x, y] = home(); ring.setAttribute("opacity", 0); show(x, y, 1); return; }      // no movement, only the label
-      t = 0; last = performance.now(); cancelAnimationFrame(frame); frame = requestAnimationFrame(run);
+      pts = TOUR[box.dataset.graphic](s, home()); t = 0; last = performance.now(); cancelAnimationFrame(frame); frame = requestAnimationFrame(run);
     };
     return {
       start: () => { stop(); later(0.9); },
-      real(e) {      // the visitor's own cursor or finger always wins
-        stop(); if (seen) far += Math.hypot(e.clientX - seen[0], e.clientY - seen[1]); seen = [e.clientX, e.clientY];
+      real(e, counts) {      // the visitor's own cursor or finger always wins
+        stop(); if (seen && counts) far += Math.hypot(e.clientX - seen[0], e.clientY - seen[1]); seen = [e.clientX, e.clientY];
         if (far > (e.pointerType === "touch" ? 120 : 500)) played = true;
       },
       gone() { seen = null; if (!frame) later(3); }
@@ -311,10 +362,10 @@
     };
     const wake = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); } };
     const move = e => {
-      help?.real(e);
+      help?.real(e, !g.hands || held); s.demo = false;
       const r = svg.getBoundingClientRect();
       gx = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1) * s.half; gy = clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1) * H;
-      s.gx = gx; s.gy = gy; svg.style.cursor = held ? "grabbing" : g.near?.(s) ? "grab" : "";
+      s.gx = gx; s.gy = gy; svg.style.cursor = held ? "grabbing" : g.near?.(s) || "";
       active = true; box.classList.add("on"); wake();
     };
     const down = e => {
@@ -322,10 +373,10 @@
       held = Boolean(g.down?.(s));
       if (held) { try { box.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); move(e); }
     };
-    const up = () => { if (held) { held = false; svg.style.cursor = "grab"; g.up(); wake(); } };
+    const up = () => { if (held) { held = false; svg.style.cursor = "grab"; g.up(s); wake(); } };
     const rest = () => { up(); [gx, gy] = g.home(s); active = false; box.classList.remove("on"); wake(); };
     const leave = () => { rest(); help?.gone(); };
-    if (box.closest(".stage")) help = guide(box, svg, s, () => g.home(s), (px, py) => { gx = s.gx = px; gy = s.gy = py; active = true; box.classList.add("on"); wake(); }, rest);
+    if (box.closest(".stage")) help = guide(box, svg, s, () => g.home(s), (px, py) => { s.demo = true; gx = s.gx = px; gy = s.gy = py; active = true; box.classList.add("on"); wake(); }, rest, on => { if (on) g.down?.(s); else g.up?.(s); wake(); });
     box.addEventListener("pointerdown", down); box.addEventListener("pointerup", up); box.addEventListener("pointermove", move);
     box.addEventListener("pointerleave", leave); box.addEventListener("pointercancel", leave);
     box.addEventListener("touchstart", e => { if (held) e.preventDefault(); }, { passive: false });      // drag, do not scroll

@@ -72,7 +72,7 @@ footer p{margin:0 0 14px}footer>h2:first-child{border-top:3px solid var(--ink);p
 .coffee h2{margin:0 0 6px}.coffee p{margin:0;color:var(--soft)}
 footer .links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px var(--g);margin:28px 0 48px}.home{font-weight:700;margin-left:auto}
 @media(max-width:1100px){main.in{grid-template-columns:minmax(0,1fr)}article{grid-template-columns:clamp(150px,26vw,250px) minmax(0,1fr)}}
-@media(max-width:800px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}.stage{--sh:min(52vh,94vw)}.stage button{top:auto;bottom:16px;width:48px;height:48px}.prev{left:auto;right:calc(var(--g) + 56px)}.stage p{padding-right:calc(var(--g)*2 + 112px)}body{font-size:17px}h1{grid-column:1/-1;font-size:12vw}header p{grid-column:1/-1;font-size:20px;padding-block:12px 0}}
+@media(max-width:800px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}.stage{--sh:min(52vh,94vw)}.stage button{top:auto;bottom:16px;width:48px;height:48px}.prev{left:auto;right:calc(var(--g) + 56px)}.stage p{padding-right:calc(var(--g)*2 + 112px);min-height:101px}body{font-size:17px}h1{grid-column:1/-1;font-size:12vw}header p{grid-column:1/-1;font-size:20px;padding-block:12px 0}}
 @media(max-width:560px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}article{grid-template-columns:minmax(0,1fr)}.cover{width:150px}.coffee{grid-template-columns:minmax(0,1fr);gap:18px}.coffee svg{display:none}.coffee .btn{justify-self:start}}
 </style>
 </head>
@@ -82,8 +82,8 @@ footer .links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 
 <p>Typeset 2026 student notes for six maths modules at UCL, free to read and download.</p></div>
 <div class="stage" role="group" aria-label="Interactive drawings">
 <div class="graphic" data-graphic="mobius"><p><a href="#complex-analysis"><b>Complex Analysis</b><span>Möbius maps</span></a></p></div>
-<div class="graphic" data-graphic="determinant" hidden><p><a href="#algebra-3"><b>Algebra 3</b><span>The determinant as an area</span></a></p></div>
-<div class="graphic" data-graphic="catenary" hidden><p><a href="#methods-3"><b>Methods 3</b><span>The catenary: drag the right end, or lift the chain</span></a></p></div>
+<div class="graphic" data-graphic="determinant" hidden><p><a href="#algebra-3"><b>Algebra 3</b><span>The determinant as an area: drag either arrow</span></a></p></div>
+<div class="graphic" data-graphic="catenary" hidden><p><a href="#methods-3"><b>Methods 3</b><span>The catenary: click beads to pin or unpin them</span></a></p></div>
 <div class="graphic" data-graphic="flow" hidden><p><a href="#fluid-mechanics"><b>Fluid Mechanics</b><span>Flow past a cylinder</span></a></p></div>
 <div class="graphic" data-graphic="limit" hidden><p><a href="#analysis-1"><b>Analysis 1</b><span>Limit of a sequence</span></a></p></div>
 <div class="graphic" data-graphic="sums" hidden><p><a href="#analysis-2"><b>Analysis 2</b><span>Upper and lower sums</span></a></p></div>
@@ -159,6 +159,6 @@ footer .links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 
 </section>
 <p class="links"><span><a href="https://github.com/chilapilli" rel="me">GitHub</a> · <a href="https://www.linkedin.com/in/matthewtsang056" rel="me">LinkedIn</a></span><span class="home"><a href="https://chilapilli.github.io/about.html">About me</a> · <a href="https://chilapilli.github.io/">All my notes</a></span></p>
 </footer>
-<script src="graphics.js?v=de1428fc"></script>
+<script src="graphics.js?v=6faa4fe9"></script>
 </body>
 </html>
