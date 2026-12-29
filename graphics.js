@@ -244,26 +244,30 @@
       } };
     },
 
-    /* Analysis 1: x_n = (-1)^n / n^0.8 tends to 0. The cursor's height sets epsilon, and N is where the terms stay inside. */
+    /* Analysis 1: x_n = (-1)^n / n^0.8 tends to 0. You choose epsilon by moving up and down, and N answers: it is where the terms stay inside for good. */
     limit(add) {
-      const band = add("rect", { class: "tint" }), edges = add("path", { "stroke-dasharray": "2 9" }), axis = add("path", { "stroke-width": 1.4 });
-      const wall = add("path"), out = add("path", { "stroke-width": 15 }), hole = add("path", { "stroke-width": 9.5, class: "hollow" }), inside = add("path", { "stroke-width": 15 });
-      const eps = add("text"), big = add("text"); eps.textContent = "ε"; big.textContent = "N";
+      const band = add("rect", { class: "tint" }), edges = add("path", { "stroke-width": 4 }), axis = add("path", { "stroke-width": 1.4 });
+      const wall = add("path", { "stroke-dasharray": "2 9" }), out = add("path", { "stroke-width": 15 }), hole = add("path", { "stroke-width": 9.5, class: "hollow" }), inside = add("path", { "stroke-width": 15 });
+      const grip = add("path", { "stroke-width": 4 }), OVER = "stroke:var(--hero);stroke-width:9px;paint-order:stroke;stroke-linejoin:round;", eps = add("text"), big = add("text");
       const gap = 27;
-      return { home: () => [0, -58], draw(s, x, y) {
-        const e = clamp(Math.abs(y), 17, 205), w = s.half, count = Math.floor((2 * w - 40) / gap);
+      return { home: () => [0, -58], near: () => "ns-resize", draw(s, x, y) {
+        const e = clamp(Math.abs(y), 17, 205), w = s.half, wide = w > 420, count = Math.floor((2 * w - 40) / gap), size = wide ? 30 : 23;
         const pts = range(1, count, count - 1).map(n => [-w + 14 + n * gap, 200 * (n % 2 ? 1 : -1) / n ** 0.8]);
-        let N = 0; pts.forEach((p, i) => { if (Math.abs(p[1]) >= e) N = i + 1; });
-        const wx = -w + 14 + (N + 0.5) * gap;
+        let N = 0; while (200 / (N + 1) ** 0.8 >= e) N++;
+        const wx = -w + 14 + (N + 0.5) * gap, off = N >= count;
         for (const [k, v] of Object.entries({ x: -w, y: -e, width: 2 * w, height: 2 * e })) band.setAttribute(k, v);
         edges.setAttribute("d", line([[-w, -e], [w, -e]]) + line([[-w, e], [w, e]]));
         axis.setAttribute("d", line([[-w, 0], [w, 0]]));
-        wall.setAttribute("d", line([[wx, -H], [wx, H]]));
+        wall.setAttribute("d", line([[wx, -H], [wx, H]])); wall.setAttribute("opacity", off ? 0 : 1);
         const outer = dots(pts.slice(0, N));
-        out.setAttribute("d", outer); hole.setAttribute("d", outer);
-        inside.setAttribute("d", dots(pts.slice(N)));
-        eps.setAttribute("x", w > 420 ? w - 130 : w - 34); eps.setAttribute("y", e > 190 ? -e + 30 : -e - 10);
-        big.setAttribute("x", wx + 10); big.setAttribute("y", H - 12);
+        out.setAttribute("d", outer); hole.setAttribute("d", outer); for (const o of [out, hole]) o.setAttribute("opacity", N ? 1 : 0);
+        inside.setAttribute("d", dots(pts.slice(N)) || "M0 0"); inside.setAttribute("opacity", off ? 0 : 1);
+        const up = y > 0 ? 1 : -1, room = wide ? 250 : 190, gx = clamp(x, -w + 24, w - (wide ? 110 : 12) - room), h = Math.min(9, e * 0.4);      // a ruler from the limit to the edge you are moving
+        grip.setAttribute("d", `M${gx} 0V${up * e}M${gx - 9} ${up * (e - h)}L${gx} ${up * e}L${gx + 9} ${up * (e - h)}M${gx - 9} ${up * h}L${gx} 0L${gx + 9} ${up * h}`);
+        eps.textContent = `you pick ε = ${(e / 200).toFixed(2)}`; eps.setAttribute("x", gx + 18); eps.setAttribute("y", e > 185 ? up * e - up * 14 + (up < 0 ? size * 0.75 : 0) : up * e + (up < 0 ? -14 : 14 + size * 0.75));
+        big.textContent = off ? `then N = ${N}, off the edge` : `then N = ${N}`; const right = wx + 10 + size * 6 > w - (wide ? 110 : 8);
+        big.setAttribute("text-anchor", off || right ? "end" : "start"); big.setAttribute("x", off ? w - (wide ? 110 : 10) : right ? wx - 10 : wx + 10); big.setAttribute("y", up < 0 ? H - 12 : -H + 12 + size * 0.75);
+        for (const t of [eps, big]) t.setAttribute("style", OVER + `font-size:${size}px`);
       } };
     },
 
@@ -301,7 +305,7 @@
     const make = (tag, attrs, into) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); into.append(e); return e; };
     const touch = matchMedia("(hover: none)").matches, g = make("g", { opacity: 0, "pointer-events": "none" }, svg), ring = make("circle", { "stroke-width": 3 }, g);
     const tag = make("g", {}, g), plate = make("rect", { height: 40, y: -20, fill: "#fff", stroke: "none" }, tag), word = make("text", { y: 7, style: "font:700 20px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:var(--hero)" }, tag);
-    word.textContent = { determinant: "Drag either arrow", catenary: "Drag any bead" }[box.dataset.graphic] || (touch ? "Slide your finger here" : "Move your mouse here");
+    word.textContent = { determinant: "Drag either arrow", catenary: "Drag any bead", limit: "Move up and down to change ε" }[box.dataset.graphic] || (touch ? "Slide your finger here" : "Move your mouse here");
     if (touch) make("circle", { r: 19, fill: "#fff", "fill-opacity": 0.9, stroke: "var(--hero)", "stroke-width": 3 }, g);
     else make("path", { d: "M0 0V34L8 26.5L14 40L21 37L15 24H26Z", fill: "#fff", stroke: "var(--hero)", "stroke-width": 2.5 }, g);
     const LONG = { catenary: 7.5, determinant: 7.5 }[box.dataset.graphic] || 5.2;
