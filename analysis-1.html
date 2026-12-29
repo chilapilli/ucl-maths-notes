@@ -53,6 +53,7 @@ article{display:grid;grid-template-columns:clamp(140px,15vw,250px) minmax(0,1fr)
 .cover img{display:block;width:100%;height:auto;border:1px solid var(--line)}
 h2{font-size:clamp(30px,3vw,52px);font-weight:700;line-height:.98;letter-spacing:-.045em;margin:0 0 .3em}
 h2 a{text-decoration:none}h2 a:hover{color:var(--link)}
+.top{position:relative}.top h2 a::after{content:"";position:absolute;inset:0}
 .meta{margin:0 0 16px;color:var(--soft);font-size:16px}
 ol{list-style:none;margin:0 0 22px;padding:0}
 li{border-top:1px solid var(--line)}
