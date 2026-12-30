@@ -1,4 +1,4 @@
-/* Six small drawings, one per module. Each follows the cursor and drifts home when it leaves.
+/* Small drawings, one per module. Each follows the cursor and drifts home when it leaves.
    Any element with data-graphic="name" gets one. Drawing units: the height is always 460, the width varies. */
 (() => {
   const NS = "http://www.w3.org/2000/svg", H = 230;
@@ -286,6 +286,40 @@
         lower.setAttribute("d", lo); upper.setAttribute("d", hi);
         curve.setAttribute("d", line(range(0, 1, 160).map(t => [X(t), base - f(t)])));
       } };
+    },
+
+    /* Algebra 1: v goes round a circle and Av round an ellipse, for A = (1 2; 2 1). They are on one line only when v is an
+       eigenvector: along (1, 1), where Av = 3v, and along (1, -1), where Av = -v. */
+    eigen(add) {
+      const R = 70, D = 45 * Math.PI / 180, turn = range(0, 2 * Math.PI, 120);
+      const axes = add("path", { "stroke-width": 1.8, opacity: 0.6, "stroke-dasharray": "2 9" }), on = add("path", { "stroke-width": 3 });
+      const paths = add("path", { "stroke-width": 1.8, opacity: 0.6 }), out = add("path", { "stroke-width": 5, opacity: 0.75 }), arrow = add("path", { "stroke-width": 9 });
+      const brackets = add("path", { "stroke-width": 3 }), label = (style = "font-style:normal") => add("text", { style, "text-anchor": "middle" });
+      const name = label(), cells = ["1", "2", "2", "1"].map(t => { const e = label(); e.textContent = t; return e; }), says = label(), lv = label(""), lw = label("");
+      name.textContent = "A ="; lv.textContent = "v"; lw.textContent = "Av";
+      const put = (e, x, y) => { e.setAttribute("x", x); e.setAttribute("y", y); };
+      const head = (ox, [x, y], size) => { const t = Math.atan2(y, x), l = Math.min(size, Math.hypot(x, y) / 2); return line([[ox, 0], [ox + x, y]]) + line([[ox + x + l * Math.cos(t + 2.6), y + l * Math.sin(t + 2.6)], [ox + x, y], [ox + x + l * Math.cos(t - 2.6), y + l * Math.sin(t - 2.6)]]); };
+      const image = t => { const a = Math.cos(t), b = Math.sin(t); return [R * (a - 2 * b), R * (b - 2 * a)]; };      // the screen's y axis points down
+      const centre = s => s.half > 470 ? 60 : 0;
+      return { home: s => [centre(s) + 130, -25], draw(s, x, y) {
+        const ox = centre(s), wide = s.half > 470;
+        let t = Math.atan2(y, x - ox); const quarter = Math.round((t - D) / (2 * D)), exact = D + 2 * D * quarter, hit = Math.abs(t - exact) < 0.085;
+        if (hit) t = exact;                                   // close enough: settle on the line
+        const three = Math.abs(quarter % 2) === 1;            // up and to the right, or the opposite way
+        const v = [R * Math.cos(t), R * Math.sin(t)], w = image(t), ray = u => line([[ox - 400 * Math.cos(u), -400 * Math.sin(u)], [ox + 400 * Math.cos(u), 400 * Math.sin(u)]]);
+        axes.setAttribute("d", ray(D) + ray(-D)); on.setAttribute("d", hit ? ray(exact) : "");
+        paths.setAttribute("d", line(turn.map(u => [ox + R * Math.cos(u), R * Math.sin(u)])) + line(turn.map(u => { const p = image(u); return [ox + p[0], p[1]]; })));
+        out.setAttribute("d", head(ox, w, 22)); arrow.setAttribute("d", head(ox, v, 20));
+        /* Each name sits beside its own arrow, on the side away from the other one. */
+        const lw_ = Math.hypot(...w), side = v[0] * w[1] - v[1] * w[0] > 0 ? 1 : -1, beside = (e, p, len, k, gap) => put(e, ox + p[0] * k - side * gap * p[1] / len, p[1] * k + side * gap * p[0] / len + 10);
+        beside(lv, v, R, 0.95, -30); beside(lw, w, lw_, 0.86, 36);
+        says.textContent = hit ? (three ? "Av = 3v" : "Av = \u2212v") : "";
+        if (wide) {
+          const m = -350; put(name, m - 105, 10); put(says, m - 20, 108);
+          [[-32, -14], [36, -14], [-32, 34], [36, 34]].forEach(([p, q], i) => put(cells[i], m + p, q));
+          brackets.setAttribute("d", line([[m - 50, -46], [m - 62, -46], [m - 62, 46], [m - 50, 46]]) + line([[m + 54, -46], [m + 66, -46], [m + 66, 46], [m + 54, 46]]));
+        } else put(says, -s.half + 72, -H + 36), [name, ...cells].forEach(e => put(e, -9999, 0)), brackets.setAttribute("d", "");
+      } };
     }
   };
 
@@ -298,7 +332,8 @@
     catenary: s => { const bead = f => s.beads.reduce((a, b) => Math.abs(b.at[0] - f * s.half) < Math.abs(a.at[0] - f * s.half) ? b : a).at, to = (f, v, on) => () => { const [x, y] = bead(f); return [x, y + v, on]; }; return [to(-0.3, 60), to(-0.3, 0, 1), to(-0.3, -110, 1), to(-0.3, -110), to(0.3, 50), to(0.3, 0, 1), to(0.3, -90, 1), to(0.3, -90), to(0.1, 60)]; },
     flow: (s, [x, y]) => { const k = Math.min(1, s.half / 600); return [[x, y], [x - 170 * k, y - 95], [x - 330 * k, y + 60], [x - 90 * k, y + 100], [x, y]]; },
     limit: () => [[0, -58], [30, -175], [-20, -30], [20, -120], [0, -58]],
-    sums: s => [[-0.45, 0], [0.1, -40], [0.62, 10], [-0.1, 40], [-0.45, 0]].map(([u, v]) => [u * s.half, v])
+    sums: s => [[-0.45, 0], [0.1, -40], [0.62, 10], [-0.1, 40], [-0.45, 0]].map(([u, v]) => [u * s.half, v]),
+    eigen: (s, [x, y]) => { const c = x - 130; return [[x, y], [c + 100, -100], [c + 100, -100], [c, -135], [c - 100, -100], [c - 100, -100], [c, -135], [x, y]]; }
   };
   let played = false;
   const guide = (box, svg, s, home, aim, rest, press) => {
