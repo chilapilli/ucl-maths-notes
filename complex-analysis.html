@@ -29,16 +29,19 @@ h1{grid-column:1/10;font-size:clamp(46px,9.1vw,168px);font-weight:700;line-heigh
 header p{grid-column:10/13;margin:0;font-size:clamp(17px,1.45vw,23px);line-height:1.25;text-wrap:balance;padding-bottom:.55em}
 header .top{position:relative;padding-top:max(calc(var(--g)*1.5),64px)}
 .updates{position:absolute;z-index:5;top:14px;right:var(--g)}
-.updates button{display:block;margin-left:auto;padding:9px 13px;border:2.6px solid #fff;border-radius:0;background:var(--hero);color:#fff;font:700 16px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.01em;cursor:pointer}
+.updates button{display:flex;align-items:center;gap:10px;margin-left:auto;padding:10px 13px 10px 15px;border:2.6px solid #fff;border-radius:0;background:var(--hero);color:#fff;font:700 16px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.01em;cursor:pointer;transition:background .18s,color .18s}
+.updates svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;transition:transform .18s}
 .updates button:focus-visible,.updates a:focus-visible{outline:3px solid #f2a33a;outline-offset:-3px}
-.updates ul{display:none;list-style:none;margin:0;padding:0;width:min(320px,calc(100vw - 2*var(--g)));max-height:min(60vh,420px);overflow:auto;background:#fff;color:#111}
-.updates.open ul{display:block}.updates.open button{background:#fff;color:var(--hero)}
-@media(hover:hover){.updates:hover ul{display:block}.updates:hover button{background:#fff;color:var(--hero)}}
-.updates li{border-top:1px solid #d4d4d4}.updates li:first-child{border:0}
-.updates li a{display:block;padding:12px 14px 13px;font-size:16px;line-height:1.3;color:inherit;text-decoration:none}
-.updates li a:hover{background:#eef1f6}.updates a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.12em}
-.updates b,.updates span,.updates time{display:block}.updates b{font-size:20px;line-height:1.15;letter-spacing:-.03em;padding-bottom:3px}
-.updates time{color:#595959}
+.updates ul{position:absolute;top:100%;right:0;list-style:none;margin:0;padding:6px 22px;width:min(380px,calc(100vw - 2*var(--g)));max-height:min(60vh,440px);overflow:auto;background:#fff;color:#111;visibility:hidden;opacity:0;transform:translateY(-8px);transition:opacity .18s,transform .18s,visibility .18s}
+.updates.open ul{visibility:visible;opacity:1;transform:none}.updates.open button{background:#fff;color:var(--hero)}.updates.open button svg{transform:rotate(180deg)}
+header p{transition:opacity .18s}.top:has(.updates.open) p{opacity:0}
+@media(hover:hover){.updates:hover ul{visibility:visible;opacity:1;transform:none}.updates:hover button{background:#fff;color:var(--hero)}.updates:hover button svg{transform:rotate(180deg)}.top:has(.updates:hover) p{opacity:0}}
+.updates li{border:0;padding:0}.updates li+li{border-top:2.6px solid #111}
+.updates li a{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:16px;padding:16px 0 18px;font-size:17px;line-height:1.3;color:inherit;text-decoration:none}
+.updates time,.updates b,.updates span{grid-column:1}.updates time{font-size:15px;color:#595959}
+.updates b{font-size:26px;line-height:1.1;letter-spacing:-.035em;padding:5px 0 4px}
+.updates li svg{grid-column:2;grid-row:1/4;color:var(--hero)}.updates li a:hover svg{transform:translateX(5px)}.updates li a:hover b{color:var(--hero)}
+@media(prefers-reduced-motion:reduce){.updates *,header p{transition:none!important}}
 .graphic svg{display:block;width:100%;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;overflow:hidden}
 .graphic .solid,.graphic text{fill:var(--hero)}.graphic .tint{fill:#fff;fill-opacity:.2;stroke:none}.graphic .hollow{stroke:var(--hero)}
 .graphic text{fill:#fff;stroke:none;font:italic 700 30px "Helvetica Neue",Helvetica,Arial,sans-serif}
