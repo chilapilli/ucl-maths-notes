@@ -48,9 +48,9 @@ header p{transition:opacity .18s}.top:has(.updates.open) p{opacity:0}
 .graphic text{fill:#fff;stroke:none;font:italic 700 30px "Helvetica Neue",Helvetica,Arial,sans-serif}
 .graphic .dye{opacity:0;transition:opacity .5s}.graphic.on .dye{opacity:1}
 html{touch-action:manipulation}.graphic{touch-action:pan-y;-webkit-user-select:none;user-select:none}[data-graphic=limit]{touch-action:none}
-.stage{position:relative;margin-top:var(--g);--sh:clamp(290px,52vh,560px)}
+.stage{--edge:max(var(--g),calc((100% - 1816px)/2 + var(--g)));position:relative;margin-top:var(--g);--sh:clamp(290px,52vh,560px)}
 .stage .graphic svg{height:var(--sh);cursor:crosshair}
-.stage p{margin:0;padding:12px var(--g) 18px}
+.stage p{margin:0;padding:12px var(--edge) 18px}
 .stage p a{display:inline-block;text-decoration:none}
 .stage b,.stage span{display:block}
 .stage b{font-size:clamp(21px,1.9vw,32px);line-height:1.1;letter-spacing:-.03em}
@@ -60,7 +60,7 @@ html{touch-action:manipulation}.graphic{touch-action:pan-y;-webkit-user-select:n
 .stage button:hover{background:#fff;color:var(--hero)}
 .stage button:focus-visible{outline:3px solid #f2a33a;outline-offset:3px}
 .stage button svg{display:block;width:30px;height:30px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.6}
-.prev{left:var(--g)}.next{right:var(--g)}
+.prev{left:var(--edge)}.next{right:var(--edge)}
 [hidden]{display:none!important}
 .filter{display:flex;padding-top:calc(var(--g)*1.2)}
 .filter button{padding:13px 20px;border:2.6px solid var(--ink);border-radius:0;background:none;color:inherit;font:700 clamp(17px,1.45vw,22px)/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.02em;cursor:pointer}
@@ -105,7 +105,7 @@ footer .links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 
 <div class="updates"><button type="button" aria-expanded="false" aria-controls="log">Update history<svg width="13" height="9" viewBox="0 0 13 9" aria-hidden="true"><path d="M1.5 1.5l5 5 5-5"/></svg></button><ul id="log"><li><a href="newtonian-mechanics.html"><time datetime="2026-12-30T20:51">30 December 2026, 20:51</time><b>Newtonian Mechanics</b><span>Added new notes and cram sheet</span><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path d="M0 9h23M15.5 1.5L23 9l-7.5 7.5"/></svg></a></li><li><a href="complex-analysis.html"><time datetime="2026-12-30T19:26">30 December 2026, 19:26</time><b>Complex Analysis</b><span>Added cram sheet</span><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path d="M0 9h23M15.5 1.5L23 9l-7.5 7.5"/></svg></a></li><li><a href="algebra-3.html"><time datetime="2026-12-30T19:26">30 December 2026, 19:26</time><b>Algebra 3</b><span>Added cram sheet</span><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path d="M0 9h23M15.5 1.5L23 9l-7.5 7.5"/></svg></a></li><li><a href="methods-3.html"><time datetime="2026-12-30T19:26">30 December 2026, 19:26</time><b>Methods 3</b><span>Added cram sheet</span><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path d="M0 9h23M15.5 1.5L23 9l-7.5 7.5"/></svg></a></li><li><a href="fluid-mechanics.html"><time datetime="2026-12-30T19:26">30 December 2026, 19:26</time><b>Fluid Mechanics</b><span>Added cram sheet</span><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path d="M0 9h23M15.5 1.5L23 9l-7.5 7.5"/></svg></a></li><li><a href="analysis-1.html"><time datetime="2026-12-30T19:26">30 December 2026, 19:26</time><b>Analysis 1</b><span>Added cram sheet</span><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path d="M0 9h23M15.5 1.5L23 9l-7.5 7.5"/></svg></a></li><li><a href="analysis-2.html"><time datetime="2026-12-30T19:12">30 December 2026, 19:12</time><b>Analysis 2</b><span>Added new notes and cram sheet</span><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path d="M0 9h23M15.5 1.5L23 9l-7.5 7.5"/></svg></a></li><li><a href="algebra-1.html"><time datetime="2026-12-30T19:12">30 December 2026, 19:12</time><b>Algebra 1</b><span>Added new notes and cram sheet</span><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path d="M0 9h23M15.5 1.5L23 9l-7.5 7.5"/></svg></a></li><li><a href="fluid-mechanics.html"><time datetime="2026-12-30T15:43">30 December 2026, 15:43</time><b>Fluid Mechanics</b><span>Minor changes to chapter 1</span><svg width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><path d="M0 9h23M15.5 1.5L23 9l-7.5 7.5"/></svg></a></li></ul></div></div>
 <div class="stage" role="group" aria-label="Interactive drawings">
 <div class="graphic" data-graphic="mobius"><p><a href="complex-analysis.html"><b>Complex Analysis</b><span>Möbius maps</span></a></p></div>
-<div class="graphic" data-graphic="determinant" hidden><p><a href="algebra-3.html"><b>Algebra 3</b><span>The determinant as an area: drag either arrow</span></a></p></div>
+<div class="graphic" data-graphic="spectral" hidden><p><a href="algebra-3.html"><b>Algebra 3</b><span>The spectral theorem: a symmetric matrix stretches along perpendicular axes</span></a></p></div>
 <div class="graphic" data-graphic="catenary" hidden><p><a href="methods-3.html"><b>Methods 3</b><span>The catenary: click beads to pin or unpin them</span></a></p></div>
 <div class="graphic" data-graphic="flow" hidden><p><a href="fluid-mechanics.html"><b>Fluid Mechanics</b><span>Flow past a cylinder</span></a></p></div>
 <div class="graphic" data-graphic="limit" hidden><p><a href="analysis-1.html"><b>Analysis 1</b><span>Limit of a sequence</span></a></p></div>
@@ -203,7 +203,7 @@ footer .links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 
 </section>
 <p class="links"><span><a href="https://github.com/chilapilli" rel="me">GitHub</a> · <a href="https://www.linkedin.com/in/matthewtsang056" rel="me">LinkedIn</a></span><span class="home"><a href="https://chilapilli.github.io/about.html">About me</a> · <a href="https://chilapilli.github.io/">All my notes</a></span></p>
 </footer>
-<script src="graphics.js?v=80266bc5"></script>
+<script src="graphics.js?v=f8004d2f"></script>
 <script>
 (() => {      // a mouse opens the update history by hovering; this is for taps and the keyboard
   const box = document.querySelector(".updates"), button = box.querySelector("button");
@@ -211,6 +211,10 @@ footer .links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 
   button.addEventListener("click", e => { if (e.pointerType !== "mouse") set(!box.classList.contains("open")); });
   document.addEventListener("click", e => { if (!box.contains(e.target)) set(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") set(false); });
+})();
+(() => {      // old links such as #algebra-3 used to scroll down this page; they now open that module's own page
+  const go = () => { const id = location.hash.slice(1); if (id && document.getElementById(id)?.matches("article")) location.replace(id + ".html"); };
+  go(); addEventListener("hashchange", go);
 })();
 (() => {      // show one year only; ?year=1 in the address does the same, so it can be shared
   const buttons = [...document.querySelectorAll("[data-show]")];

@@ -25,49 +25,19 @@
       } };
     },
 
-    /* Algebra 3: the determinant is the signed area of the parallelogram on the columns.
-       Either arrow can be dragged by its tip, and stays where it is left. One grid square has area 1. */
-    determinant(add) {
-      const U = 62, V = [[3, 1], [-1, 2]];      // the two columns
-      const grid = add("path", { "stroke-width": 1.2, opacity: 0.4 }), area = add("path", { class: "tint" }), sides = add("path", { "stroke-dasharray": "2 9" });
-      const grips = add("path", { "stroke-width": 40, opacity: 0.22 }), arrows = add("path", { "stroke-width": 5 }), brackets = add("path", { "stroke-width": 3 });
-      const label = () => add("text", { style: "font-style:normal", "text-anchor": "middle" });
-      const cells = [label(), label(), label(), label()], det = label(), value = label();
-      det.textContent = "det";
-      const show = v => (Math.abs(v) < 0.05 ? 0 : v).toFixed(1).replace("-", "\u2212");
-      const put = (e, x, y) => { e.setAttribute("x", x); e.setAttribute("y", y); };
-      const wide = s => s.half > 470, origin = s => wide(s) ? [140, 40] : [-60, 50];
-      let held = -1;
-      const pull = s => { if (held < 0) return; const [ox, oy] = origin(s); V[held] = [clamp((s.gx - ox) / U, wide(s) ? -4.2 : -2.4, wide(s) ? 5.5 : 4.2), clamp((oy - s.gy) / U, -2.9, 3.1)]; };
-      const nearest = (s, most) => { let best = -1; (s.tips || []).forEach((t, i) => { const d = Math.hypot(s.gx - t[0], s.gy - t[1]); if (d < most) { most = d; best = i; } }); return best; };
-      return { home: s => [origin(s)[0] - U, origin(s)[1] - 2 * U], hands: true,
-        near: s => nearest(s, 55) < 0 ? "" : "grab",
-        down(s) { held = nearest(s, s.demo ? 999 : 55); return held >= 0; },
-        up(s) { pull(s); held = -1; },
-        draw(s) {
-        const [ox, oy] = origin(s), at = (u, v) => [ox + U * u, oy - U * v];
-        pull(s);
-        const [P, [a, b]] = V; s.tips = V.map(v => at(...v)); grips.setAttribute("d", dots(s.tips));
-        const arrow = (u, v) => {
-          const tip = at(u, v), t = Math.atan2(v, u), l = Math.min(16, U * Math.hypot(u, v) / 2);
-          return line([at(0, 0), tip]) + line([t + 2.6, 0, t - 2.6].map((q, i) => i === 1 ? tip : [tip[0] + l * Math.cos(q), tip[1] - l * Math.sin(q)]));
-        };
-        const X = Math.ceil((s.half + Math.abs(ox)) / U), Y = Math.ceil((H + Math.abs(oy)) / U);
-        grid.setAttribute("d", range(-X, X, 2 * X).map(i => line([at(i, -Y), at(i, Y)])).join("") + range(-Y, Y, 2 * Y).map(i => line([at(-X, i), at(X, i)])).join(""));
-        area.setAttribute("d", line([at(0, 0), at(...P), at(P[0] + a, P[1] + b), at(a, b)]) + "Z");
-        sides.setAttribute("d", line([at(...P), at(P[0] + a, P[1] + b), at(a, b)]));
-        arrows.setAttribute("d", arrow(...P) + arrow(a, b));
-        const tenth = v => Math.round(v * 10) / 10, d = show(tenth(P[0]) * tenth(b) - tenth(P[1]) * tenth(a));   // agrees with the entries shown
-        cells[0].textContent = show(P[0]); cells[2].textContent = show(P[1]); cells[1].textContent = show(a); cells[3].textContent = show(b);
-        if (wide(s)) {
-          const m = -350;
-          value.setAttribute("text-anchor", "middle"); put(det, m - 105, 10); put(value, m + 142, 10); value.textContent = "= " + d;
-          put(cells[0], m - 32, -14); put(cells[1], m + 36, -14); put(cells[2], m - 32, 34); put(cells[3], m + 36, 34);
-          brackets.setAttribute("d", line([[m - 50, -46], [m - 62, -46], [m - 62, 46], [m - 50, 46]]) + line([[m + 70, -46], [m + 82, -46], [m + 82, 46], [m + 70, 46]]));
-        } else {
-          value.setAttribute("text-anchor", "start"); put(value, -s.half + s.inset, -H + 36); value.textContent = "det = " + d;
-          [det, ...cells].forEach(e => put(e, -9999, 0)); brackets.setAttribute("d", "");
-        }
+    /* Algebra 3: a symmetric matrix sends the unit circle to an ellipse whose axes are its eigenvectors.
+       The cursor holds the image of (1, 0). */
+    spectral(add) {
+      const U = 80, grid = add("path", { "stroke-width": 1.4, opacity: 0.5 }), circle = add("circle", { r: U, "stroke-dasharray": "2 9" });
+      const axes = add("path"), ellipse = add("path", { "stroke-width": 4.5 }), dot = add("path", { "stroke-width": 16 });
+      return { home: () => [165, -60], draw(s, x, y) {
+        const p = clamp(x, -270, 270) / U, q = clamp(y, -190, 190) / U, D = 1;
+        const at = (u, v) => [U * (p * u + q * v), U * (q * u + D * v)], n = 14;
+        grid.setAttribute("d", range(-n, n, 2 * n).map(i => line([at(i, -n), at(i, n)]) + line([at(-n, i), at(n, i)])).join(""));
+        ellipse.setAttribute("d", line(range(0, 2 * Math.PI, 120).map(t => at(Math.cos(t), Math.sin(t)))));
+        const t = Math.atan2(2 * q, p - D) / 2;
+        axes.setAttribute("d", [t, t + Math.PI / 2].map(t => line([at(-Math.cos(t), -Math.sin(t)), at(Math.cos(t), Math.sin(t))])).join(""));
+        dot.setAttribute("d", dots([at(1, 0)]));
       } };
     },
 
@@ -366,7 +336,7 @@
      that it is holding on from there, and a function is worked out only when it gets close. */
   const TOUR = {
     mobius: () => [[70, -50], [-120, -70], [-60, 120], [130, 70], [70, -50]],
-    determinant: s => { const [p, r] = s.tips, k = s.half > 470 ? 1 : 0.6, by = (t, u, v, on) => [t[0] + u, t[1] + v, on]; return [by(r, 30, 60), by(r, 0, 0, 1), by(r, 130 * k, -30, 1), by(r, -50 * k, 70, 1), by(r, 0, 0), by(p, 0, 0, 1), by(p, -90 * k, -110, 1), by(p, 20 * k, 90, 1), by(p, 0, 0)]; },
+    spectral: (s, [x, y]) => [[x, y], [90, 70], [-130, 90], [-110, -80], [40, -120], [x, y]],
     catenary: s => { const bead = f => s.beads.reduce((a, b) => Math.abs(b.at[0] - f * s.half) < Math.abs(a.at[0] - f * s.half) ? b : a).at, to = (f, v, on) => () => { const [x, y] = bead(f); return [x, y + v, on]; }; return [to(-0.3, 60), to(-0.3, 0, 1), to(-0.3, -110, 1), to(-0.3, -110), to(0.3, 50), to(0.3, 0, 1), to(0.3, -90, 1), to(0.3, -90), to(0.1, 60)]; },
     flow: (s, [x, y]) => { const k = Math.min(1, s.half / 600); return [[x, y], [x - 170 * k, y - 95], [x - 330 * k, y + 60], [x - 90 * k, y + 100], [x, y]]; },
     limit: () => [[0, -58], [30, -175], [-20, -30], [20, -120], [0, -58]],
@@ -379,10 +349,10 @@
     const make = (tag, attrs, into) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); into.append(e); return e; };
     const touch = matchMedia("(hover: none)").matches, g = make("g", { opacity: 0, "pointer-events": "none" }, svg), ring = make("circle", { "stroke-width": 3 }, g);
     const tag = make("g", {}, g), plate = make("rect", { height: 40, y: -20, fill: "#fff", stroke: "none" }, tag), word = make("text", { y: 7, style: "font:700 20px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:var(--hero)" }, tag);
-    word.textContent = { determinant: "Drag either arrow", catenary: "Drag any bead", limit: "Move up and down to change ε" }[box.dataset.graphic] || (touch ? "Slide your finger here" : "Move your mouse here");
+    word.textContent = { catenary: "Drag any bead", limit: "Move up and down to change ε" }[box.dataset.graphic] || (touch ? "Slide your finger here" : "Move your mouse here");
     if (touch) make("circle", { r: 19, fill: "#fff", "fill-opacity": 0.9, stroke: "var(--hero)", "stroke-width": 3 }, g);
     else make("path", { d: "M0 0V34L8 26.5L14 40L21 37L15 24H26Z", fill: "#fff", stroke: "var(--hero)", "stroke-width": 2.5 }, g);
-    const LONG = { catenary: 7.5, determinant: 7.5 }[box.dataset.graphic] || 5.2;
+    const LONG = { catenary: 7.5 }[box.dataset.graphic] || 5.2;
     let pts = [], down = false, timer = 0, frame = 0, t = 0, last = 0, far = 0, seen = null;
     const show = (x, y, alpha) => {
       const k = clamp(H * 2 / (svg.clientHeight || 460), 1, 1.4), w = word.getComputedTextLength() + 28, left = x + (w + 44) * k > s.half - (s.half > 420 ? 110 : 8);
