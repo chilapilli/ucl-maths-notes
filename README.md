@@ -8,7 +8,7 @@ Typeset student notes and cram sheets for seven maths modules at UCL.
 |:--|:--|:--|
 | Analysis 3: Complex Analysis (MATH0013) | V. Dokchitser | [PDF](https://chilapilli.github.io/ucl-maths-notes/complex-analysis.pdf), [cram sheet](https://chilapilli.github.io/ucl-maths-notes/complex-analysis-cram-sheet.pdf) |
 | Algebra 3: Further Linear Algebra (MATH0014) | R. Reynolds | [PDF](https://chilapilli.github.io/ucl-maths-notes/algebra-3.pdf), [cram sheet](https://chilapilli.github.io/ucl-maths-notes/algebra-3-cram-sheet.pdf) |
-| Methods 3: Mathematical Methods (MATH0016) | R. McDonald | [PDF](https://chilapilli.github.io/ucl-maths-notes/methods-3.pdf), [cram sheet](https://chilapilli.github.io/ucl-maths-notes/methods-3-cram-sheet.pdf) |
+| Mathematical Methods 3 (MATH0016) | R. McDonald | [PDF](https://chilapilli.github.io/ucl-maths-notes/methods-3.pdf), [cram sheet](https://chilapilli.github.io/ucl-maths-notes/methods-3-cram-sheet.pdf) |
 | Fluid Mechanics (MATH0015) | F. Radjen | [PDF](https://chilapilli.github.io/ucl-maths-notes/fluid-mechanics.pdf), [cram sheet](https://chilapilli.github.io/ucl-maths-notes/fluid-mechanics-cram-sheet.pdf) |
 | Analysis 1 (MATH0003) | Mahir Hadžić | [PDF](https://chilapilli.github.io/ucl-maths-notes/analysis-1.pdf), [cram sheet](https://chilapilli.github.io/ucl-maths-notes/analysis-1-cram-sheet.pdf) |
 | Analysis 2 (MATH0004) | Dmitri Vassiliev | [PDF](https://chilapilli.github.io/ucl-maths-notes/analysis-2.pdf), [cram sheet](https://chilapilli.github.io/ucl-maths-notes/analysis-2-cram-sheet.pdf) |
