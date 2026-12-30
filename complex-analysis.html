@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UCL Complex Analysis Notes 2026 (Analysis 3, MATH0013)</title>
-<meta name="description" content="Free 2026 student notes for UCL Analysis 3: Complex Analysis (MATH0013), a 51-page PDF. Covers Analytic Functions, Path Integrals and Cauchy’s Theorem and Singularities and the Residue Theorem.">
+<title>UCL Complex Analysis Notes &amp; Cram Sheet 2026 (Analysis 3, MATH0013)</title>
+<meta name="description" content="Free 2026 student notes and cram sheet for UCL Analysis 3: Complex Analysis (MATH0013), 51 pages of notes in PDF. Covers Analytic Functions, Path Integrals and Cauchy’s Theorem and Singularities and the Residue Theorem.">
 <link rel="canonical" href="https://chilapilli.github.io/ucl-maths-notes/complex-analysis.html">
-<meta property="og:title" content="UCL Complex Analysis Notes 2026 (Analysis 3, MATH0013)">
-<meta property="og:description" content="Free 2026 student notes for UCL Analysis 3: Complex Analysis (MATH0013), a 51-page PDF. Covers Analytic Functions, Path Integrals and Cauchy’s Theorem and Singularities and the Residue Theorem.">
+<meta property="og:title" content="UCL Complex Analysis Notes &amp; Cram Sheet 2026 (Analysis 3, MATH0013)">
+<meta property="og:description" content="Free 2026 student notes and cram sheet for UCL Analysis 3: Complex Analysis (MATH0013), 51 pages of notes in PDF. Covers Analytic Functions, Path Integrals and Cauchy’s Theorem and Singularities and the Residue Theorem.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://chilapilli.github.io/ucl-maths-notes/complex-analysis.html">
 <meta property="og:image" content="https://chilapilli.github.io/ucl-maths-notes/complex-analysis.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "UCL Complex Analysis Notes 2026 (Analysis 3, MATH0013)", "description": "Free 2026 student notes for UCL Analysis 3: Complex Analysis (MATH0013), a 51-page PDF. Covers Analytic Functions, Path Integrals and Cauchy’s Theorem and Singularities and the Residue Theorem.", "url": "https://chilapilli.github.io/ucl-maths-notes/complex-analysis.html", "inLanguage": "en-GB", "isAccessibleForFree": true, "datePublished": "2026", "educationalLevel": "Undergraduate", "image": "https://chilapilli.github.io/ucl-maths-notes/complex-analysis.png", "author": {"@type": "Person", "name": "Matthew Tsang"}, "encoding": {"@type": "MediaObject", "contentUrl": "https://chilapilli.github.io/ucl-maths-notes/complex-analysis.pdf", "encodingFormat": "application/pdf"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "UCL Complex Analysis Notes & Cram Sheet 2026 (Analysis 3, MATH0013)", "description": "Free 2026 student notes and cram sheet for UCL Analysis 3: Complex Analysis (MATH0013), 51 pages of notes in PDF. Covers Analytic Functions, Path Integrals and Cauchy’s Theorem and Singularities and the Residue Theorem.", "url": "https://chilapilli.github.io/ucl-maths-notes/complex-analysis.html", "inLanguage": "en-GB", "isAccessibleForFree": true, "datePublished": "2026", "educationalLevel": "Undergraduate", "image": "https://chilapilli.github.io/ucl-maths-notes/complex-analysis.png", "author": {"@type": "Person", "name": "Matthew Tsang"}, "encoding": {"@type": "MediaObject", "contentUrl": "https://chilapilli.github.io/ucl-maths-notes/complex-analysis.pdf", "encodingFormat": "application/pdf"}}</script>
 <style>
 /* Swiss, like the sister sites: one grotesque, one grid, one flat colour. This one is navy, edge to edge. */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f4f4f4);--soft:light-dark(#595959,#a6a6a6);--link:light-dark(#1e3e6e,#a9c6f5);--line:light-dark(#d4d4d4,#363636);--hero:#1e3e6e;--btn:light-dark(#1e3e6e,#a9c6f5);--btnink:light-dark(#fff,#111);--g:clamp(16px,1.7vw,28px)}
@@ -60,11 +60,17 @@ html{touch-action:manipulation}.graphic{touch-action:pan-y;-webkit-user-select:n
 .stage button:focus-visible{outline:3px solid #f2a33a;outline-offset:3px}
 .stage button svg{display:block;width:30px;height:30px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.6}
 .prev{left:var(--g)}.next{right:var(--g)}
-nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:var(--g);padding-block:var(--g)}
+[hidden]{display:none!important}
+.filter{display:flex;padding-top:calc(var(--g)*1.2)}
+.filter button{padding:13px 20px;border:2.6px solid var(--ink);border-radius:0;background:none;color:inherit;font:700 clamp(17px,1.45vw,22px)/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.02em;cursor:pointer}
+.filter button+button{margin-left:-2.6px}.filter button:hover{color:var(--link)}.filter button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.filter button:focus-visible{outline:3px solid #f2a33a;outline-offset:3px;z-index:1}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--g);padding-block:var(--g)}
 nav a{font-weight:700;font-size:clamp(16px,1.45vw,23px);line-height:1.1;letter-spacing:-.02em;text-decoration:none;border-top:3px solid var(--ink);padding-top:10px}
 nav a:hover{color:var(--link);border-color:var(--link)}
 main.in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--g);padding-top:36px}
 article{display:grid;grid-template-columns:clamp(140px,15vw,250px) minmax(0,1fr);gap:var(--g);align-content:start;border-top:3px solid var(--ink);padding-block:var(--g) 72px;scroll-margin-top:8px}
+.covers{display:grid;gap:16px;align-content:start}.cover{display:block;text-decoration:none}.cover b{display:block;font-size:16px;line-height:1.2;padding-top:7px}.cover:hover b{color:var(--link)}
 .cover img{display:block;width:100%;height:auto;border:1px solid var(--line)}
 h2{font-size:clamp(30px,3vw,52px);font-weight:700;line-height:.98;letter-spacing:-.045em;margin:0 0 .3em}
 h2 a{text-decoration:none}h2 a:hover{color:var(--link)}
@@ -79,7 +85,7 @@ li a:hover{color:var(--link)}
 .acts span{color:var(--soft);font-size:16px}
 .btn{background:var(--btn);color:var(--btnink);padding:12px 16px;text-decoration:none;font-weight:700}
 .btn:hover{background:var(--ink);color:var(--bg)}
-.btn.alt{background:none;color:inherit;padding-inline:0;text-decoration:underline;text-decoration-thickness:1px}.btn.alt:hover{color:var(--link);text-decoration-thickness:2px}
+.btn{border:2.6px solid var(--btn)}.btn:hover{border-color:var(--ink)}.btn.box{background:none;color:inherit}.btn.box:hover{background:var(--ink);color:var(--bg)}
 footer h2{font-size:clamp(24px,2.2vw,38px);letter-spacing:-.03em}
 footer p{margin:0 0 14px}footer>h2:first-child{border-top:3px solid var(--ink);padding-top:var(--g)}
 .coffee{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:var(--g);align-items:center;margin-top:48px;padding-block:32px;border-block:3px solid var(--ink)}
@@ -87,34 +93,34 @@ footer p{margin:0 0 14px}footer>h2:first-child{border-top:3px solid var(--ink);p
 .coffee h2{margin:0 0 6px}.coffee p{margin:0;color:var(--soft)}
 footer .links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px var(--g);margin:28px 0 48px}.home{font-weight:700;margin-left:auto}
 @media(max-width:1100px){main.in{grid-template-columns:minmax(0,1fr)}article{grid-template-columns:clamp(150px,26vw,250px) minmax(0,1fr)}}
-@media(max-width:800px){nav{grid-template-columns:repeat(4,minmax(0,1fr))}.stage{--sh:min(52vh,94vw)}.stage button{top:auto;bottom:16px;width:48px;height:48px}.prev{left:auto;right:calc(var(--g) + 56px)}.stage p{padding-right:calc(var(--g)*2 + 112px);min-height:101px}body{font-size:17px}h1{grid-column:1/-1;font-size:12vw}header p{grid-column:1/-1;font-size:20px;padding-block:12px 0}}
-@media(max-width:560px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}article{grid-template-columns:minmax(0,1fr)}.cover{width:150px}.coffee{grid-template-columns:minmax(0,1fr);gap:18px}.coffee svg{display:none}.coffee .btn{justify-self:start}}
+@media(max-width:800px){.stage{--sh:min(52vh,94vw)}.stage button{top:auto;bottom:16px;width:48px;height:48px}.prev{left:auto;right:calc(var(--g) + 56px)}.stage p{padding-right:calc(var(--g)*2 + 112px);min-height:101px}body{font-size:17px}h1{grid-column:1/-1;font-size:12vw}header p{grid-column:1/-1;font-size:20px;padding-block:12px 0}}
+@media(max-width:560px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}article{grid-template-columns:minmax(0,1fr)}.covers{grid-template-columns:1fr 2fr;max-width:none!important}.filter button{flex:1;padding-inline:8px}.coffee{grid-template-columns:minmax(0,1fr);gap:18px}.coffee svg{display:none}.coffee .btn{justify-self:start}}
 .module header .in{display:block;padding-block:var(--g)}
 .module .graphic svg{height:clamp(240px,42vh,440px)}.module .graphic p{padding:12px var(--g) 16px}
 .module h1{font-size:clamp(42px,7.6vw,140px);line-height:.88;white-space:normal;text-wrap:balance;margin-top:.35em;padding-block:0 .14em}
 .module header p{padding:0;font-size:clamp(17px,1.45vw,23px)}
 .module main.in{grid-template-columns:repeat(12,minmax(0,1fr));padding-block:calc(var(--g)*1.4) 56px;align-items:start}
-.module .side{grid-column:span 4}.module .side .cover{display:block;max-width:380px}.module .side .acts{margin-top:20px}
+.module .side{grid-column:span 4}.module .covers{max-width:380px}.module .side .acts{margin-top:20px}
 .module .topics{grid-column:5/-1}.module .topics section{margin-bottom:36px}
 .module h2{font-size:clamp(24px,2.2vw,38px);letter-spacing:-.03em;margin:0;border-top:3px solid var(--ink);padding-block:10px 12px}
 .module .topics ol{margin:0}.module li a{grid-template-columns:2.4em minmax(0,1fr) auto}
 .module footer .links{border-top:3px solid var(--ink);padding-block:var(--g) 48px;margin:0}
-@media(max-width:800px){.module .side,.module .topics{grid-column:1/-1}.module .side .cover{width:190px}.module .side{margin-bottom:36px}}
+@media(max-width:800px){.module .side,.module .topics{grid-column:1/-1}.module .side{margin-bottom:36px}}
 </style>
 </head>
 <body class="module">
 <header><div class="in">
 <p><a href="./">UCL Maths Notes</a></p>
 <h1>Analysis 3: Complex Analysis Notes</h1>
-<p>UCL MATH0013 · 2026 · Lectures by V. Dokchitser</p>
+<p><b>Full notes and a cram sheet</b><br>UCL MATH0013 · Year 2 · 2026 · Lectures by V. Dokchitser</p>
 </div>
 <div class="graphic" data-graphic="mobius"><p class="in">Möbius maps</p></div></header>
 <main class="in">
-<div class="side"><a class="cover" href="complex-analysis.pdf"><img src="complex-analysis.png?v=f60fe518" alt="First page of the Complex Analysis PDF" width="744" height="1053"></a>
-<p class="acts"><a class="btn" href="complex-analysis.pdf">Read the notes</a><a class="btn alt" href="complex-analysis.pdf" download>Download PDF</a><a class="btn alt" href="complex-analysis-cram-sheet.pdf">Cram sheet</a><span>51 pages</span></p></div>
+<div class="side"><div class="covers"><a class="cover" href="complex-analysis.pdf" tabindex="-1" aria-hidden="true"><img src="complex-analysis.png?v=f60fe518" alt="" width="744" height="1053" loading="lazy"><b>Notes</b></a><a class="cover" href="complex-analysis-cram-sheet.pdf" tabindex="-1" aria-hidden="true"><img src="complex-analysis-cram-sheet.png?v=8b633a64" alt="" width="936" height="662" loading="lazy"><b>Cram sheet</b></a></div>
+<p class="acts"><a class="btn" href="complex-analysis.pdf">Full notes</a><a class="btn box" href="complex-analysis-cram-sheet.pdf">Cram sheet</a><span>51 pages · <a href="complex-analysis.pdf" download>Download</a></span></p></div>
 <div class="topics"><section><h2><a href="complex-analysis.pdf#page=2">1. Analytic Functions</a></h2><ol><li><a href="complex-analysis.pdf#page=2"><span class="n">1</span><span>Complex numbers (revision)</span><span class="p">1</span></a></li><li><a href="complex-analysis.pdf#page=5"><span class="n">2</span><span>Möbius maps and the Riemann sphere</span><span class="p">4</span></a></li><li><a href="complex-analysis.pdf#page=7"><span class="n">3</span><span>Continuous and analytic functions</span><span class="p">6</span></a></li><li><a href="complex-analysis.pdf#page=11"><span class="n">4</span><span>Taylor series</span><span class="p">10</span></a></li><li><a href="complex-analysis.pdf#page=14"><span class="n">5</span><span>Comparison to analysis on ℝ²</span><span class="p">13</span></a></li><li><a href="complex-analysis.pdf#page=16"><span class="n">6</span><span>Conformal maps</span><span class="p">15</span></a></li></ol></section><section><h2><a href="complex-analysis.pdf#page=19">2. Path Integrals and Cauchy’s Theorem</a></h2><ol><li><a href="complex-analysis.pdf#page=19"><span class="n">7</span><span>Path integrals</span><span class="p">18</span></a></li></ol></section><section><h2><a href="complex-analysis.pdf#page=29">3. Singularities and the Residue Theorem</a></h2><ol><li><a href="complex-analysis.pdf#page=29"><span class="n">9</span><span>Laurent series</span><span class="p">28</span></a></li><li><a href="complex-analysis.pdf#page=31"><span class="n">10</span><span>Residue theorem</span><span class="p">30</span></a></li><li><a href="complex-analysis.pdf#page=33"><span class="n">11</span><span>Uniform convergence</span><span class="p">32</span></a></li><li><a href="complex-analysis.pdf#page=34"><span class="n">11</span><span>Contour integrals</span><span class="p">33</span></a></li><li><a href="complex-analysis.pdf#page=37"><span class="n">12</span><span>Winding numbers</span><span class="p">36</span></a></li><li><a href="complex-analysis.pdf#page=40"><span class="n">13</span><span>Zeroes and poles</span><span class="p">39</span></a></li><li><a href="complex-analysis.pdf#page=42"><span class="n">14</span><span>Maximum modulus principle</span><span class="p">41</span></a></li></ol></section><section><h2><a href="complex-analysis.pdf#page=45">Chapter 2 (continued): Taylor, Laurent and Analytic Continuation</a></h2><ol><li><a href="complex-analysis.pdf#page=46"><span class="n">8</span><span>Uniform limits, Taylor and Laurent series</span><span class="p">45</span></a></li></ol></section></div>
 </main>
 <footer class="in"><p class="links"><span>Other modules: <a href="algebra-3.html">Algebra 3</a> · <a href="methods-3.html">Mathematical Methods 3</a> · <a href="fluid-mechanics.html">Fluid Mechanics</a> · <a href="analysis-1.html">Analysis 1</a> · <a href="analysis-2.html">Analysis 2</a> · <a href="algebra-1.html">Algebra 1</a> · <a href="newtonian-mechanics.html">Newtonian Mechanics</a></span><span class="home"><a href="https://chilapilli.github.io/about.html">About me</a> · <a href="https://chilapilli.github.io/">All my notes</a></span></p></footer>
-<script src="graphics.js?v=d02492ff"></script>
+<script src="graphics.js?v=80266bc5"></script>
 </body>
 </html>

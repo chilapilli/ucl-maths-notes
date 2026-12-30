@@ -61,11 +61,11 @@
         cells[0].textContent = show(P[0]); cells[2].textContent = show(P[1]); cells[1].textContent = show(a); cells[3].textContent = show(b);
         if (wide(s)) {
           const m = -350;
-          put(det, m - 105, 10); put(value, m + 142, 10); value.textContent = "= " + d;
+          value.setAttribute("text-anchor", "middle"); put(det, m - 105, 10); put(value, m + 142, 10); value.textContent = "= " + d;
           put(cells[0], m - 32, -14); put(cells[1], m + 36, -14); put(cells[2], m - 32, 34); put(cells[3], m + 36, 34);
           brackets.setAttribute("d", line([[m - 50, -46], [m - 62, -46], [m - 62, 46], [m - 50, 46]]) + line([[m + 70, -46], [m + 82, -46], [m + 82, 46], [m + 70, 46]]));
         } else {
-          put(value, -s.half + 82, -H + 36); value.textContent = "det = " + d;
+          value.setAttribute("text-anchor", "start"); put(value, -s.half + s.inset, -H + 36); value.textContent = "det = " + d;
           [det, ...cells].forEach(e => put(e, -9999, 0)); brackets.setAttribute("d", "");
         }
       } };
@@ -315,10 +315,10 @@
         beside(lv, v, R, 0.95, -30); beside(lw, w, lw_, 0.86, 36);
         says.textContent = hit ? (three ? "Av = 3v" : "Av = \u2212v") : "";
         if (wide) {
-          const m = -350; put(name, m - 105, 10); put(says, m - 20, 108);
+          const m = -350; says.setAttribute("text-anchor", "middle"); put(name, m - 105, 10); put(says, m - 20, 108);
           [[-32, -14], [36, -14], [-32, 34], [36, 34]].forEach(([p, q], i) => put(cells[i], m + p, q));
           brackets.setAttribute("d", line([[m - 50, -46], [m - 62, -46], [m - 62, 46], [m - 50, 46]]) + line([[m + 54, -46], [m + 66, -46], [m + 66, 46], [m + 54, 46]]));
-        } else put(says, -s.half + 72, -H + 36), [name, ...cells].forEach(e => put(e, -9999, 0)), brackets.setAttribute("d", "");
+        } else says.setAttribute("text-anchor", "start"), put(says, -s.half + s.inset, -H + 36), [name, ...cells].forEach(e => put(e, -9999, 0)), brackets.setAttribute("d", "");
       } };
     },
 
@@ -355,7 +355,7 @@
         arrow.setAttribute("d", line([[0, py], tip]) + line([head(2.6), tip, head(-2.6)]));
         const E = e.toFixed(2);
         says.textContent = l / (1 + e) < SUN ? "Into the Sun" : e < 0.05 ? "Circle" : e < 0.985 ? `Ellipse, e = ${E}` : e < 1.015 ? "Parabola, e = 1" : `Hyperbola, e = ${E}`;
-        says.setAttribute("x", -s.half + (wide(s) ? 24 : 16)); says.setAttribute("y", -H + 38);
+        says.setAttribute("x", -s.half + s.inset); says.setAttribute("y", -H + 38);
         return speed > 0.01;
       } };
     }
@@ -421,7 +421,7 @@
   };
 
   for (const box of document.querySelectorAll("[data-graphic]")) {
-    const svg = document.createElementNS(NS, "svg"), s = { half: 300 };
+    const svg = document.createElementNS(NS, "svg"), s = { half: 300, inset: 20 };
     svg.setAttribute("aria-hidden", "true");
     const g = KINDS[box.dataset.graphic]((tag, attrs = {}) => {
       const e = document.createElementNS(NS, tag);
@@ -461,6 +461,8 @@
     new ResizeObserver(() => {
       if (!svg.clientHeight) { shown = false; return; }
       s.half = H * svg.clientWidth / svg.clientHeight;
+      const p = box.querySelector("p");      // writing in a drawing starts level with the caption under it
+      s.inset = p ? (p.getBoundingClientRect().left + parseFloat(getComputedStyle(p).paddingLeft) - svg.getBoundingClientRect().left) * 2 * H / svg.clientHeight : 20;
       svg.setAttribute("viewBox", `${-s.half} ${-H} ${2 * s.half} ${2 * H}`);
       if (!active) { [x, y] = [gx, gy] = g.home(s); }
       g.draw(s, x, y, 0, active);
