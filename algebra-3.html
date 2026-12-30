@@ -27,6 +27,14 @@ header{background:var(--hero);color:#fff}
 header .in{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);align-items:end;padding-top:calc(var(--g)*1.5)}
 h1{grid-column:1/10;font-size:clamp(46px,9.1vw,168px);font-weight:700;line-height:.8;letter-spacing:-.06em;margin:0 0 0 -.05em;padding-block:.08em .1em;white-space:nowrap}
 header p{grid-column:10/13;margin:0;font-size:clamp(17px,1.45vw,23px);line-height:1.25;text-wrap:balance;padding-bottom:.55em}
+header .top{position:relative;padding-top:max(calc(var(--g)*1.5),52px)}
+.updates{position:absolute;z-index:5;top:0;right:var(--g)}
+.updates button{display:block;margin-left:auto;padding:14px 0 10px;border:0;background:none;color:#fff;font:700 16px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;cursor:pointer}
+.updates button:focus-visible{outline:3px solid #f2a33a;outline-offset:2px}
+.updates ul{display:none;list-style:none;margin:0;padding:0 16px;width:min(320px,calc(100vw - 2*var(--g)));max-height:min(60vh,420px);overflow:auto;background:var(--bg);color:var(--ink);border:2px solid var(--ink)}
+.updates.open ul{display:block}@media(hover:hover){.updates:hover ul{display:block}}
+.updates li{padding:12px 0;line-height:1.3}.updates li:first-child{border:0}
+.updates li a{display:block;padding:0;font-size:18px}.updates li span,.updates li time{display:block;font-size:16px}.updates time{color:var(--soft);padding-top:2px}
 .graphic svg{display:block;width:100%;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;overflow:hidden}
 .graphic .solid,.graphic text{fill:var(--hero)}.graphic .tint{fill:#fff;fill-opacity:.2;stroke:none}.graphic .hollow{stroke:var(--hero)}
 .graphic text{fill:#fff;stroke:none;font:italic 700 30px "Helvetica Neue",Helvetica,Arial,sans-serif}
