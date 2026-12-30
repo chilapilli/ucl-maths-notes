@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UCL Algebra 2 Notes &amp; Cram Sheet 2025 (MATH0006)</title>
+<meta name="description" content="Free 2025 student notes and cram sheet for UCL Algebra 2 (MATH0006), 20 pages of notes in PDF. Covers Basic Number Theory, Permutations, Groups, Rings and Vector Spaces.">
+<link rel="canonical" href="https://chilapilli.github.io/ucl-maths-notes/algebra-2.html">
+<meta property="og:title" content="UCL Algebra 2 Notes &amp; Cram Sheet 2025 (MATH0006)">
+<meta property="og:description" content="Free 2025 student notes and cram sheet for UCL Algebra 2 (MATH0006), 20 pages of notes in PDF. Covers Basic Number Theory, Permutations, Groups, Rings and Vector Spaces.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://chilapilli.github.io/ucl-maths-notes/algebra-2.html">
+<meta property="og:image" content="https://chilapilli.github.io/ucl-maths-notes/algebra-2.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LearningResource", "name": "UCL Algebra 2 Notes & Cram Sheet 2025 (MATH0006)", "description": "Free 2025 student notes and cram sheet for UCL Algebra 2 (MATH0006), 20 pages of notes in PDF. Covers Basic Number Theory, Permutations, Groups, Rings and Vector Spaces.", "url": "https://chilapilli.github.io/ucl-maths-notes/algebra-2.html", "inLanguage": "en-GB", "isAccessibleForFree": true, "datePublished": "2026", "educationalLevel": "Undergraduate", "image": "https://chilapilli.github.io/ucl-maths-notes/algebra-2.png", "author": {"@type": "Person", "name": "Matthew Tsang"}, "encoding": {"@type": "MediaObject", "contentUrl": "https://chilapilli.github.io/ucl-maths-notes/algebra-2.pdf", "encodingFormat": "application/pdf"}}</script>
+<style>
+/* Swiss, like the sister sites: one grotesque, one grid, one flat colour. This one is navy, edge to edge. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f4f4f4);--soft:light-dark(#595959,#a6a6a6);--link:light-dark(#1e3e6e,#a9c6f5);--line:light-dark(#d4d4d4,#363636);--hero:#1e3e6e;--btn:light-dark(#1e3e6e,#a9c6f5);--btnink:light-dark(#fff,#111);--g:clamp(16px,1.7vw,28px)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+a:focus-visible{outline:3px solid #f2a33a;outline-offset:4px}
+.in{max-width:1816px;margin:auto;padding-inline:var(--g)}
+header{background:var(--hero);color:#fff}
+header .in{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--g);align-items:end;padding-top:calc(var(--g)*1.5)}
+h1{grid-column:1/10;font-size:clamp(46px,9.1vw,168px);font-weight:700;line-height:.8;letter-spacing:-.06em;margin:0 0 0 -.05em;padding-block:.08em .1em;white-space:nowrap}
+header p{grid-column:10/13;margin:0;font-size:clamp(17px,1.45vw,23px);line-height:1.25;text-wrap:balance;padding-bottom:.55em}
+header .top{position:relative;padding-top:max(calc(var(--g)*1.5),64px)}
+.updates{position:absolute;z-index:5;top:14px;right:var(--g)}
+.updates button{display:flex;align-items:center;gap:10px;margin-left:auto;padding:10px 13px 10px 15px;border:2.6px solid #fff;border-radius:0;background:var(--hero);color:#fff;font:700 16px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.01em;cursor:pointer;transition:background .18s,color .18s}
+.updates svg{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;transition:transform .18s}
+.updates button:focus-visible,.updates a:focus-visible{outline:3px solid #f2a33a;outline-offset:-3px}
+.updates ul{position:absolute;top:100%;right:0;list-style:none;margin:0;padding:6px 22px;width:min(380px,calc(100vw - 2*var(--g)));max-height:min(60vh,440px);overflow:auto;background:#fff;color:#111;visibility:hidden;opacity:0;transform:translateY(-8px);transition:opacity .18s,transform .18s,visibility .18s}
+.updates.open ul{visibility:visible;opacity:1;transform:none}.updates.open button{background:#fff;color:var(--hero)}.updates.open button svg{transform:rotate(180deg)}
+header p{transition:opacity .18s}.top:has(.updates.open) p{opacity:0}
+@media(hover:hover){.updates:hover ul{visibility:visible;opacity:1;transform:none}.updates:hover button{background:#fff;color:var(--hero)}.updates:hover button svg{transform:rotate(180deg)}.top:has(.updates:hover) p{opacity:0}}
+.updates li{border:0;padding:0}.updates li+li{border-top:2.6px solid #111}
+.updates li a{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:16px;padding:16px 0 18px;font-size:17px;line-height:1.3;color:inherit;text-decoration:none}
+.updates time,.updates b,.updates span{grid-column:1}.updates time{font-size:15px;color:#595959}
+.updates b{font-size:26px;line-height:1.1;letter-spacing:-.035em;padding:5px 0 4px}
+.updates li svg{grid-column:2;grid-row:1/4;color:var(--hero)}.updates li a:hover svg{transform:translateX(5px)}.updates li a:hover b{color:var(--hero)}
+@media(prefers-reduced-motion:reduce){.updates *,header p{transition:none!important}}
+.graphic svg{display:block;width:100%;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;overflow:hidden}
+.graphic .solid,.graphic text{fill:var(--hero)}.graphic .tint{fill:#fff;fill-opacity:.2;stroke:none}.graphic .hollow{stroke:var(--hero)}
+.graphic text{fill:#fff;stroke:none;font:italic 700 30px "Helvetica Neue",Helvetica,Arial,sans-serif}
+.graphic .dye{opacity:0;transition:opacity .5s}.graphic.on .dye{opacity:1}
+html{touch-action:manipulation}.graphic{touch-action:pan-y;-webkit-user-select:none;user-select:none}[data-graphic=limit]{touch-action:none}
+.stage{--edge:max(var(--g),calc((100% - 1816px)/2 + var(--g)));position:relative;margin-top:var(--g);--sh:clamp(290px,52vh,560px)}
+.stage .graphic svg{height:var(--sh);cursor:crosshair}
+.stage p{margin:0;padding:12px var(--edge) 18px}
+.stage p a{display:inline-block;text-decoration:none}
+.stage b,.stage span{display:block}
+.stage b{font-size:clamp(21px,1.9vw,32px);line-height:1.1;letter-spacing:-.03em}
+.stage span{font-size:clamp(16px,1.25vw,20px);line-height:1.35;padding-top:3px}
+.stage p a:hover b{text-decoration:underline;text-decoration-thickness:2px}
+.stage button{position:absolute;top:calc(var(--sh)/2 - 30px);width:60px;height:60px;padding:0;border:2.6px solid #fff;border-radius:0;background:var(--hero);color:#fff;cursor:pointer}
+.stage button:hover{background:#fff;color:var(--hero)}
+.stage button:focus-visible{outline:3px solid #f2a33a;outline-offset:3px}
+.stage button svg{display:block;width:30px;height:30px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.6}
+.prev{left:var(--edge)}.next{right:var(--edge)}
+[hidden]{display:none!important}
+.filter{display:flex;padding-top:calc(var(--g)*1.2)}
+.filter button{padding:13px 20px;border:2.6px solid var(--ink);border-radius:0;background:none;color:inherit;font:700 clamp(17px,1.45vw,22px)/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.02em;cursor:pointer}
+.filter button+button{margin-left:-2.6px}.filter button:hover{color:var(--link)}.filter button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.filter button:focus-visible{outline:3px solid #f2a33a;outline-offset:3px;z-index:1}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--g);padding-block:var(--g)}
+nav a{font-weight:700;font-size:clamp(16px,1.45vw,23px);line-height:1.1;letter-spacing:-.02em;text-decoration:none;border-top:3px solid var(--ink);padding-top:10px}
+nav a:hover{color:var(--link);border-color:var(--link)}
+main.in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--g);padding-top:36px}
+article{display:grid;grid-template-columns:clamp(140px,15vw,250px) minmax(0,1fr);gap:var(--g);align-content:start;border-top:3px solid var(--ink);padding-block:var(--g) 72px;scroll-margin-top:8px}
+.covers{display:grid;gap:16px;align-content:start}.cover{display:block;text-decoration:none}.cover b{display:block;font-size:16px;line-height:1.2;padding-top:7px}.cover:hover b{color:var(--link)}
+.cover img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+h2{font-size:clamp(30px,3vw,52px);font-weight:700;line-height:.98;letter-spacing:-.045em;margin:0 0 .3em}
+h2 a{text-decoration:none}h2 a:hover{color:var(--link)}
+.top{position:relative}.top h2 a::after{content:"";position:absolute;inset:0}
+.meta{margin:0 0 16px;color:var(--soft);font-size:16px}
+ol{list-style:none;margin:0 0 22px;padding:0}
+li{border-top:1px solid var(--line)}
+li a{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:6px;padding:7px 0;text-decoration:none;line-height:1.3;font-size:17px}
+li a:hover{color:var(--link)}
+.n{color:var(--link);font-weight:700}.p{color:var(--soft);font-variant-numeric:tabular-nums}
+.acts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:0}
+.acts span{color:var(--soft);font-size:16px}
+.btn{background:var(--btn);color:var(--btnink);padding:12px 16px;text-decoration:none;font-weight:700}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.btn{border:2.6px solid var(--btn)}.btn:hover{border-color:var(--ink)}.btn.box{background:none;color:inherit}.btn.box:hover{background:var(--ink);color:var(--bg)}
+footer h2{font-size:clamp(24px,2.2vw,38px);letter-spacing:-.03em}
+footer p{margin:0 0 14px}footer>h2:first-child{border-top:3px solid var(--ink);padding-top:var(--g)}
+.coffee{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:var(--g);align-items:center;margin-top:48px;padding-block:32px;border-block:3px solid var(--ink)}
+.coffee svg{width:72px;height:72px}
+.coffee h2{margin:0 0 6px}.coffee p{margin:0;color:var(--soft)}
+footer .links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px var(--g);margin:28px 0 48px}.home{font-weight:700;margin-left:auto}
+@media(max-width:1100px){main.in{grid-template-columns:minmax(0,1fr)}article{grid-template-columns:clamp(150px,26vw,250px) minmax(0,1fr)}}
+@media(max-width:800px){.stage{--sh:min(52vh,94vw)}.stage button{top:auto;bottom:16px;width:48px;height:48px}.prev{left:auto;right:calc(var(--g) + 56px)}.stage p{padding-right:calc(var(--g)*2 + 112px);min-height:101px}body{font-size:17px}h1{grid-column:1/-1;font-size:12vw}header p{grid-column:1/-1;font-size:20px;padding-block:12px 0}}
+@media(max-width:560px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}article{grid-template-columns:minmax(0,1fr)}.covers{grid-template-columns:1fr 2fr;max-width:none!important}.filter button{flex:1;padding-inline:8px}.coffee{grid-template-columns:minmax(0,1fr);gap:18px}.coffee svg{display:none}.coffee .btn{justify-self:start}}
+.module header .in{display:block;padding-block:var(--g)}
+.module .graphic svg{height:clamp(240px,42vh,440px)}.module .graphic p{padding:12px var(--g) 16px}
+.module h1{font-size:clamp(42px,7.6vw,140px);line-height:.88;white-space:normal;text-wrap:balance;margin-top:.35em;padding-block:0 .14em}
+.module header p{padding:0;font-size:clamp(17px,1.45vw,23px)}
+.module main.in{grid-template-columns:repeat(12,minmax(0,1fr));padding-block:calc(var(--g)*1.4) 56px;align-items:start}
+.module .side{grid-column:span 4}.module .covers{max-width:380px}.module .side .acts{margin-top:20px}
+.module .topics{grid-column:5/-1}.module .topics section{margin-bottom:36px}
+.module h2{font-size:clamp(24px,2.2vw,38px);letter-spacing:-.03em;margin:0;border-top:3px solid var(--ink);padding-block:10px 12px}
+.module .topics ol{margin:0}.module li a{grid-template-columns:2.4em minmax(0,1fr) auto}
+.module footer .links{border-top:3px solid var(--ink);padding-block:var(--g) 48px;margin:0}
+@media(max-width:800px){.module .side,.module .topics{grid-column:1/-1}.module .side{margin-bottom:36px}}
+</style>
+</head>
+<body class="module">
+<header><div class="in">
+<p><a href="./">UCL Maths Notes</a></p>
+<h1>Algebra 2 Notes</h1>
+<p><b>Full notes and a cram sheet</b><br>UCL MATH0006 · Year 1 · 2025 · Lectures by E. Segal</p>
+</div>
+<div class="graphic" data-graphic="symmetries"><p class="in">Symmetries of a square: click to reflect it, and two reflections make a rotation</p></div></header>
+<main class="in">
+<div class="side"><div class="covers"><a class="cover" href="algebra-2.pdf" tabindex="-1" aria-hidden="true"><img src="algebra-2.png?v=6689f598" alt="" width="744" height="1053" loading="lazy"><b>Notes</b></a><a class="cover" href="algebra-2-cram-sheet.pdf" tabindex="-1" aria-hidden="true"><img src="algebra-2-cram-sheet.png?v=386c0cc0" alt="" width="936" height="662" loading="lazy"><b>Cram sheet</b></a></div>
+<p class="acts"><a class="btn" href="algebra-2.pdf">Full notes</a><a class="btn box" href="algebra-2-cram-sheet.pdf">Cram sheet</a><span>20 pages · <a href="algebra-2.pdf" download>Download</a></span></p></div>
+<div class="topics"><section><h2><a href="algebra-2.pdf#page=2">1. Basic Number Theory</a></h2><ol><li><a href="algebra-2.pdf#page=2"><span class="n">1.1</span><span>Primes and divisors</span><span class="p">1</span></a></li><li><a href="algebra-2.pdf#page=3"><span class="n">1.2</span><span>Modular arithmetic</span><span class="p">2</span></a></li></ol></section><section><h2><a href="algebra-2.pdf#page=5">2. Permutations</a></h2><ol><li><a href="algebra-2.pdf#page=5"><span class="n">2.1</span><span>What is a permutation?</span><span class="p">4</span></a></li><li><a href="algebra-2.pdf#page=5"><span class="n">2.2</span><span>Cycles</span><span class="p">4</span></a></li><li><a href="algebra-2.pdf#page=6"><span class="n">2.3</span><span>The sign of a permutation</span><span class="p">5</span></a></li></ol></section><section><h2><a href="algebra-2.pdf#page=7">3. Groups</a></h2><ol><li><a href="algebra-2.pdf#page=7"><span class="n">3.1</span><span>Binary operations</span><span class="p">6</span></a></li><li><a href="algebra-2.pdf#page=7"><span class="n">3.2</span><span>Groups</span><span class="p">6</span></a></li><li><a href="algebra-2.pdf#page=8"><span class="n">3.3</span><span>Order and cyclic groups</span><span class="p">7</span></a></li><li><a href="algebra-2.pdf#page=8"><span class="n">3.4</span><span>Isomorphisms and direct products</span><span class="p">7</span></a></li><li><a href="algebra-2.pdf#page=9"><span class="n">3.5</span><span>Subgroups</span><span class="p">8</span></a></li><li><a href="algebra-2.pdf#page=10"><span class="n">3.6</span><span>Dihedral groups</span><span class="p">9</span></a></li><li><a href="algebra-2.pdf#page=10"><span class="n">3.7</span><span>Lagrange’s theorem</span><span class="p">9</span></a></li></ol></section><section><h2><a href="algebra-2.pdf#page=12">4. Rings</a></h2><ol><li><a href="algebra-2.pdf#page=12"><span class="n">4.1</span><span>Rings, units and fields</span><span class="p">11</span></a></li><li><a href="algebra-2.pdf#page=13"><span class="n">4.2</span><span>Irreducibles and unique factorisation</span><span class="p">12</span></a></li><li><a href="algebra-2.pdf#page=13"><span class="n">4.3</span><span>Factorising polynomials</span><span class="p">12</span></a></li><li><a href="algebra-2.pdf#page=14"><span class="n">4.4</span><span>Roots and irreducible polynomials</span><span class="p">13</span></a></li></ol></section><section><h2><a href="algebra-2.pdf#page=15">5. Vector Spaces</a></h2><ol><li><a href="algebra-2.pdf#page=15"><span class="n">5.1</span><span>Definition and examples</span><span class="p">14</span></a></li><li><a href="algebra-2.pdf#page=15"><span class="n">5.2</span><span>Subspaces, spanning and independence</span><span class="p">14</span></a></li><li><a href="algebra-2.pdf#page=16"><span class="n">5.3</span><span>Bases, coordinates and dimension</span><span class="p">15</span></a></li><li><a href="algebra-2.pdf#page=16"><span class="n">5.4</span><span>Changing basis</span><span class="p">15</span></a></li><li><a href="algebra-2.pdf#page=17"><span class="n">5.5</span><span>Linear maps and matrices</span><span class="p">16</span></a></li><li><a href="algebra-2.pdf#page=18"><span class="n">5.6</span><span>Rank and kernel</span><span class="p">17</span></a></li><li><a href="algebra-2.pdf#page=19"><span class="n">5.7</span><span>Isomorphisms</span><span class="p">18</span></a></li></ol></section><section><h2><a href="algebra-2.pdf#page=20">Summary of Key Results</a></h2></section></div>
+</main>
+<footer class="in"><p class="links"><span>Other modules: <a href="complex-analysis.html">Analysis 3</a> · <a href="algebra-3.html">Algebra 3</a> · <a href="methods-3.html">Mathematical Methods 3</a> · <a href="fluid-mechanics.html">Fluid Mechanics</a> · <a href="analysis-1.html">Analysis 1</a> · <a href="analysis-2.html">Analysis 2</a> · <a href="algebra-1.html">Algebra 1</a> · <a href="methods-2.html">Mathematical Methods 2</a> · <a href="newtonian-mechanics.html">Newtonian Mechanics</a></span><span class="home"><a href="https://chilapilli.github.io/about.html">About me</a> · <a href="https://chilapilli.github.io/">All my notes</a></span></p></footer>
+<script src="graphics.js?v=53a8c3bc"></script>
+</body>
+</html>

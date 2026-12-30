@@ -328,6 +328,102 @@
         says.setAttribute("x", -s.half + s.inset); says.setAttribute("y", -H + 38);
         return speed > 0.01;
       } };
+    },
+
+    /* Algebra 2: the symmetries of a square. The mirror goes through the cursor, and a click reflects the square in it.
+       Two reflections make a rotation. The cycles say where each corner has gone. */
+    symmetries(add) {
+      const C = 104, corners = [[1, 1], [1, -1], [-1, -1], [-1, 1]], T45 = Math.PI / 4;      // numbered as in the notes, anticlockwise from the bottom right
+      const ghost = add("path", { "stroke-width": 2.4, opacity: 0.7, "stroke-dasharray": "2 9" }), square = add("path", { class: "tint", style: "stroke:#fff;stroke-width:5" }), mirror = add("path");
+      const text = (style, anchor = "middle") => add("text", { style: `font-style:normal;${style}`, "text-anchor": anchor });
+      const places = corners.map((_, i) => { const e = text("font-size:24px;opacity:.65"); e.textContent = i + 1; return e; });
+      const names = corners.map((_, i) => { const e = text("font-size:34px;font-weight:700"); e.textContent = i + 1; return e; });
+      const says = text("", "start"), cycles = text("", "start");
+      const wide = s => s.half > 470, centre = s => wide(s) ? 60 : 0, put = (e, x, y) => { e.setAttribute("x", x.toFixed(1)); e.setAttribute("y", y.toFixed(1)); };
+      const times = (T, [x, y]) => [T[0] * x + T[1] * y, T[2] * x + T[3] * y];
+      const across = (m, k) => { const a = -Math.sin(m), b = Math.cos(m); return [1 + (k - 1) * a * a, (k - 1) * a * b, (k - 1) * a * b, 1 + (k - 1) * b * b]; };      // k = -1 is the reflection in the line at angle m
+      let T = [1, 0, 0, 1], flip = null;
+      const finish = () => { T = [0, 1].flatMap(r => { const M = across(flip.m, -1); return [M[2 * r] * T[0] + M[2 * r + 1] * T[2], M[2 * r] * T[1] + M[2 * r + 1] * T[3]]; }).map(Math.round); flip = null; };
+      return { home: s => [centre(s) + 185, -76], near: () => "pointer",
+        down(s) { if (flip) finish(); flip = { m: T45 * Math.round(Math.atan2(s.gy, s.gx - centre(s)) / T45), t: 0 }; return false; },
+        draw(s, x, y, dt) {
+          const ox = centre(s);
+          if (flip) { flip.t += dt / 0.6; if (flip.t >= 1 || still.matches) finish(); }
+          let m = Math.atan2(y, x - ox); const near = T45 * Math.round(m / T45), hit = Math.abs(m - near) < 0.12;
+          if (hit) m = near;
+          if (flip) m = flip.m;
+          const k = flip ? Math.cos(Math.PI * flip.t) : 1, F = across(m, k), M = across(m, -1), on = hit || flip;
+          const now = corners.map(p => times(F, times(T, p)));
+          const shape = pts => line(pts.map(([a, b]) => [ox + C * a, C * b])) + "Z";
+          square.setAttribute("d", shape(now)); ghost.setAttribute("d", on ? "" : shape(corners.map(p => times(M, p))));
+          mirror.setAttribute("d", line([[ox - 400 * Math.cos(m), -400 * Math.sin(m)], [ox + 400 * Math.cos(m), 400 * Math.sin(m)]]));
+          mirror.setAttribute("stroke-width", on ? 5 : 2.6); mirror.setAttribute("stroke-dasharray", on ? "none" : "10 12");
+          now.forEach(([a, b], i) => put(names[i], ox + 0.72 * C * a, 0.72 * C * b + 12));
+          corners.forEach(([a, b], i) => put(places[i], ox + 1.28 * C * a, 1.28 * C * b + 8));
+          const to = corners.map(p => { const [a, b] = times(T, p); return corners.findIndex(q => q[0] === a && q[1] === b); });
+          let c = ""; const seen = new Set();
+          for (let i = 0; i < 4; i++) { const go = []; for (let j = i; !seen.has(j); j = to[j]) { seen.add(j); go.push(j + 1); } if (go.length > 1) c += `(${go.join(" ")})`; }
+          const det = T[0] * T[3] - T[1] * T[2], trace = T[0] + T[3];
+          says.textContent = det < 0 ? "Reflection" : trace > 1 ? "Identity" : `Rotation by ${trace < -1 ? 180 : to[0] === 1 ? 90 : 270}°`; cycles.textContent = c || "e";
+          const left = -s.half + s.inset; put(says, left, -H + 38); put(cycles, wide(s) ? left : s.half - 16, wide(s) ? -H + 78 : -H + 38); cycles.setAttribute("text-anchor", wide(s) ? "start" : "end");
+          return Boolean(flip);
+        } };
+    },
+
+    /* Methods 2: contours of f, a sum of three bumps. The arrow is grad f at the cursor, at right angles to the contour through it,
+       and the dotted line climbs in the direction of grad f. */
+    gradient(add) {
+      const map = add("path", { "stroke-width": 1.6, opacity: 0.6 }), level = add("path", { "stroke-width": 4.5 }), climb = add("path", { "stroke-width": 7, "stroke-dasharray": "0 15" });
+      const marks = add("path", { "stroke-width": 11, opacity: 0.8 }), arrow = add("path", { "stroke-width": 6 }), dot = add("path", { "stroke-width": 16 });
+      const says = add("text", { style: "font-style:normal;stroke:var(--hero);stroke-width:9px;paint-order:stroke;stroke-linejoin:round" });
+      let half = 0, U = 1, X = [], Y = [], V = [], crit = [];
+      const BUMPS = [[1, -1.45, 0.2, 0.95, 0.75], [0.85, 1.5, -0.3, 0.9, 0.8], [-0.8, 0.15, 0.55, 0.7, 0.6]];      // height, centre and widths
+      const V2 = 150, at = (x, y) => {      // f and its first and second derivatives, per drawing unit
+        const r = [0, 0, 0, 0, 0, 0];
+        for (const [h, a, b, p, q] of BUMPS) {
+          const u = (x / U - a) / p, v = (y / V2 - b) / q, e = h * Math.exp(-u * u - v * v), A = p * U, B = q * V2;
+          r[0] += e; r[1] -= 2 * u * e / A; r[2] -= 2 * v * e / B; r[3] += (4 * u * u - 2) * e / A / A; r[4] += 4 * u * v * e / A / B; r[5] += (4 * v * v - 2) * e / B / B;
+        }
+        return r;
+      };
+      const contour = c => {                // marching squares
+        let d = "";
+        for (let i = 0; i < X.length - 1; i++) for (let j = 0; j < Y.length - 1; j++) {
+          const q = [[X[i], Y[j], V[i][j]], [X[i + 1], Y[j], V[i + 1][j]], [X[i + 1], Y[j + 1], V[i + 1][j + 1]], [X[i], Y[j + 1], V[i][j + 1]]], cut = [];
+          for (let k = 0; k < 4; k++) { const a = q[k], b = q[(k + 1) % 4]; if (a[2] > c !== b[2] > c) { const t = (c - a[2]) / (b[2] - a[2]); cut.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]); } }
+          for (let k = 0; k + 1 < cut.length; k += 2) d += line([cut[k], cut[k + 1]]);
+        }
+        return d;
+      };
+      const setup = s => {
+        half = s.half; U = half * (half > 470 ? 0.33 : 0.38);
+        X = range(-half, half, Math.ceil(half / 6)); Y = range(-H, H, 38); V = X.map(x => Y.map(y => at(x, y)[0]));
+        map.setAttribute("d", [-0.6, -0.45, -0.3, -0.15, -0.05, 0.05, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9].map(contour).join(""));
+        crit = [];
+        for (const a of range(-2.4, 2.4, 24)) for (const b of range(-1.4, 1.4, 14)) {      // Newton's method from many starting points
+          let x = a * U, y = b * V2, r;
+          for (let i = 0; i < 25; i++) { r = at(x, y); const D = r[3] * r[5] - r[4] * r[4]; if (!D) break; x -= (r[5] * r[1] - r[4] * r[2]) / D; y -= (r[3] * r[2] - r[4] * r[1]) / D; }
+          r = at(x, y);
+          if (!(Math.abs(x) < half - 20 && Math.abs(y) < H - 15 && Math.abs(r[0]) > 0.02 && Math.hypot(r[1], r[2]) < 1e-9) || crit.some(c => Math.hypot(c.x - x, c.y - y) < 5)) continue;
+          crit.push({ x, y, name: r[3] * r[5] < r[4] * r[4] ? "Saddle point: ∇f = 0" : r[3] < 0 ? "Local maximum: ∇f = 0" : "Local minimum: ∇f = 0" });
+        }
+        marks.setAttribute("d", dots(crit.map(c => [c.x, c.y])));
+      };
+      return { home: s => [(s.half > 470 ? 0.3 : 0.36) * -s.half * 0.6, -70], draw(s, x, y) {
+        if (half !== s.half) setup(s);
+        const spot = crit.find(c => Math.hypot(c.x - x, c.y - y) < 17); if (spot) { x = spot.x; y = spot.y; }
+        const r = at(x, y), g = Math.hypot(r[1], r[2]);
+        level.setAttribute("d", contour(r[0])); dot.setAttribute("d", dots([[x, y]]));
+        const path = [[x, y]];
+        if (!spot) for (let i = 0, a = x, b = y; i < 500; i++) { const q = at(a, b), n = Math.hypot(q[1], q[2]); if (n < 1e-5 || crit.some(c => Math.hypot(c.x - a, c.y - b) < 4)) break; a += 3 * q[1] / n; b += 3 * q[2] / n; if (Math.abs(a) > half || Math.abs(b) > H) break; path.push([a, b]); }
+        climb.setAttribute("d", path.length > 1 ? line(path) : "");
+        if (spot || g < 1e-6) arrow.setAttribute("d", "");
+        else {
+          const l = 28 + 110 * g * 150 / (g * 150 + 0.8), t = Math.atan2(r[2], r[1]), tip = [x + l * Math.cos(t), y + l * Math.sin(t)], head = u => [tip[0] + 17 * Math.cos(t + u), tip[1] + 17 * Math.sin(t + u)];
+          arrow.setAttribute("d", line([[x, y], tip]) + line([head(2.6), tip, head(-2.6)]));
+        }
+        says.textContent = spot ? spot.name : ""; says.setAttribute("x", -s.half + s.inset); says.setAttribute("y", -H + 38);
+      } };
     }
   };
 
@@ -342,14 +438,16 @@
     limit: () => [[0, -58], [30, -175], [-20, -30], [20, -120], [0, -58]],
     sums: s => [[-0.45, 0], [0.1, -40], [0.62, 10], [-0.1, 40], [-0.45, 0]].map(([u, v]) => [u * s.half, v]),
     eigen: (s, [x, y]) => { const c = x - 130; return [[x, y], [c + 100, -100], [c + 100, -100], [c, -135], [c - 100, -100], [c - 100, -100], [c, -135], [x, y]]; },
-    orbit: (s, [x, y]) => { const k = s.half > 470 ? 1 : 0.6; return [[x, y], [x - 60 * k, y + 60 * k], [x - 110 * k, y + 20], [x - 110 * k, y + 20], [x + 330 * k, y + 40], [x + 330 * k, y + 40], [x, y]]; }
+    orbit: (s, [x, y]) => { const k = s.half > 470 ? 1 : 0.6; return [[x, y], [x - 60 * k, y + 60 * k], [x - 110 * k, y + 20], [x - 110 * k, y + 20], [x + 330 * k, y + 40], [x + 330 * k, y + 40], [x, y]]; },
+    symmetries: (s, [x, y]) => { const c = x - 185; return [[x, y], [c + 4, -165], [c + 4, -165, 1], [c + 120, -120], [c + 120, -120, 1], [x, y]]; },
+    gradient: (s, [x, y]) => { const k = s.half; return [[x, y], [-0.62 * k, 90], [-0.05 * k, -90], [0.3 * k, 80], [0.62 * k, 60], [x, y]]; }
   };
   let played = false;
   const guide = (box, svg, s, home, aim, rest, press) => {
     const make = (tag, attrs, into) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); into.append(e); return e; };
     const touch = matchMedia("(hover: none)").matches, g = make("g", { opacity: 0, "pointer-events": "none" }, svg), ring = make("circle", { "stroke-width": 3 }, g);
     const tag = make("g", {}, g), plate = make("rect", { height: 40, y: -20, fill: "#fff", stroke: "none" }, tag), word = make("text", { y: 7, style: "font:700 20px 'Helvetica Neue',Helvetica,Arial,sans-serif;fill:var(--hero)" }, tag);
-    word.textContent = { catenary: "Drag any bead", limit: "Move up and down to change ε" }[box.dataset.graphic] || (touch ? "Slide your finger here" : "Move your mouse here");
+    word.textContent = { catenary: "Drag any bead", limit: "Move up and down to change ε", symmetries: touch ? "Tap to reflect" : "Click to reflect" }[box.dataset.graphic] || (touch ? "Slide your finger here" : "Move your mouse here");
     if (touch) make("circle", { r: 19, fill: "#fff", "fill-opacity": 0.9, stroke: "var(--hero)", "stroke-width": 3 }, g);
     else make("path", { d: "M0 0V34L8 26.5L14 40L21 37L15 24H26Z", fill: "#fff", stroke: "var(--hero)", "stroke-width": 2.5 }, g);
     const LONG = { catenary: 7.5 }[box.dataset.graphic] || 5.2;
