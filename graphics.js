@@ -320,6 +320,44 @@
           brackets.setAttribute("d", line([[m - 50, -46], [m - 62, -46], [m - 62, 46], [m - 50, 46]]) + line([[m + 54, -46], [m + 66, -46], [m + 66, 46], [m + 54, 46]]));
         } else put(says, -s.half + 72, -H + 36), [name, ...cells].forEach(e => put(e, -9999, 0)), brackets.setAttribute("d", "");
       } };
+    },
+
+    /* Newtonian Mechanics: a planet launched from P towards the cursor, faster when the cursor is further away. The orbit is the conic
+       l/r = 1 + e cos(q - q0) with the Sun at a focus, and the planet moves by r^2 q' = h. The shaded area is what it swept in the last
+       SPAN seconds, so its size never changes. Distances are in units of |SP| and speeds in units of the circular speed. */
+    orbit(add) {
+      const SUN = 0.17, RATE = 2 * Math.PI / 5, SPAN = 0.6;
+      const path = add("path", { "stroke-width": 2.6, opacity: 0.75 }), area = add("path", { class: "tint", style: "fill-opacity:.38" });
+      const sun = add("circle", { fill: "#fff", stroke: "none", style: "fill:#fff" }), start = add("path", { "stroke-width": 9, opacity: 0.6 }), arrow = add("path", { "stroke-width": 5 }), planet = add("path", { "stroke-width": 24 });
+      const says = add("text", { style: "font-style:normal;stroke:var(--hero);stroke-width:9px;paint-order:stroke;stroke-linejoin:round" });
+      const wide = s => s.half > 470, size = s => wide(s) ? 78 : 62, SUNY = -35, TOP = -Math.PI / 2;
+      let q = TOP, since = 0, speed = 0;
+      return { home: s => wide(s) ? [310, -150] : [110, -80], draw(s, x, y, dt, active) {
+        const R = size(s), py = SUNY - R, far = 2.2 * s.half / R + 2, d = Math.hypot(x, y - py) || 1, v = 1.9 * d / (d + (wide(s) ? 180 : 85));
+        const vx = v * x / d, vy = v * (y - py) / d, h = Math.abs(vx) < 0.04 ? (vx < 0 ? -0.04 : 0.04) : vx;      // P is at (0, -1), above the Sun
+        const l = h * h;
+        const ax = vy * h, ay = 1 - h * h, e = Math.hypot(ax, ay), q0 = Math.atan2(ay, ax), r = t => { const c = 1 + e * Math.cos(t - q0); return c > 1e-6 ? l / c : Infinity; };
+        const at = (t, k = r(t)) => [R * k * Math.cos(t), SUNY + R * k * Math.sin(t)];
+        const run = active && !still.matches; speed += ((run ? 1 : 0) - speed) * (1 - Math.exp(-4 * dt));
+        const again = () => { q = TOP; since = 0; };
+        if (still.matches || r(q) > far) again();
+        for (let i = 0; i < 24; i++) { q += h / r(q) ** 2 * RATE * speed * dt / 24; if (r(q) > far || r(q) < SUN) { again(); break; } }
+        since += speed * dt;
+        const pts = [[]];                                     // the whole conic, without the part that is far away
+        for (const t of range(0, 2 * Math.PI, 360)) { const k = r(q0 + t); if (k < far) pts.at(-1).push(at(q0 + t, k)); else if (pts.at(-1).length) pts.push([]); }
+        path.setAttribute("d", pts.filter(p => p.length > 1).map(line).join(""));
+        const wedge = [at(q)]; let t = q;
+        const back = still.matches ? SPAN : Math.min(SPAN, since);
+        for (let i = 0; i < 60; i++) { t -= h / Math.min(far, r(t)) ** 2 * RATE * back / 60; if (r(t) > far) break; wedge.push(at(t)); }
+        area.setAttribute("d", line([[0, SUNY], ...wedge]) + "Z");
+        sun.setAttribute("cy", SUNY); sun.setAttribute("r", SUN * R); start.setAttribute("d", dots([[0, py]])); planet.setAttribute("d", dots([at(q)]));
+        const tip = [80 * vx, py + 80 * vy], a = Math.atan2(vy, vx), n = Math.min(16, 40 * v), head = u => [tip[0] + n * Math.cos(a + u), tip[1] + n * Math.sin(a + u)];
+        arrow.setAttribute("d", line([[0, py], tip]) + line([head(2.6), tip, head(-2.6)]));
+        const E = e.toFixed(2);
+        says.textContent = l / (1 + e) < SUN ? "Into the Sun" : e < 0.05 ? "Circle" : e < 0.985 ? `Ellipse, e = ${E}` : e < 1.015 ? "Parabola, e = 1" : `Hyperbola, e = ${E}`;
+        says.setAttribute("x", -s.half + (wide(s) ? 24 : 16)); says.setAttribute("y", -H + 38);
+        return speed > 0.01;
+      } };
     }
   };
 
@@ -333,7 +371,8 @@
     flow: (s, [x, y]) => { const k = Math.min(1, s.half / 600); return [[x, y], [x - 170 * k, y - 95], [x - 330 * k, y + 60], [x - 90 * k, y + 100], [x, y]]; },
     limit: () => [[0, -58], [30, -175], [-20, -30], [20, -120], [0, -58]],
     sums: s => [[-0.45, 0], [0.1, -40], [0.62, 10], [-0.1, 40], [-0.45, 0]].map(([u, v]) => [u * s.half, v]),
-    eigen: (s, [x, y]) => { const c = x - 130; return [[x, y], [c + 100, -100], [c + 100, -100], [c, -135], [c - 100, -100], [c - 100, -100], [c, -135], [x, y]]; }
+    eigen: (s, [x, y]) => { const c = x - 130; return [[x, y], [c + 100, -100], [c + 100, -100], [c, -135], [c - 100, -100], [c - 100, -100], [c, -135], [x, y]]; },
+    orbit: (s, [x, y]) => { const k = s.half > 470 ? 1 : 0.6; return [[x, y], [x - 60 * k, y + 60 * k], [x - 110 * k, y + 20], [x - 110 * k, y + 20], [x + 330 * k, y + 40], [x + 330 * k, y + 40], [x, y]]; }
   };
   let played = false;
   const guide = (box, svg, s, home, aim, rest, press) => {
@@ -349,7 +388,7 @@
       const k = clamp(H * 2 / (svg.clientHeight || 460), 1, 1.4), w = word.getComputedTextLength() + 28, left = x + (w + 44) * k > s.half - (s.half > 420 ? 110 : 8);
       g.setAttribute("opacity", alpha); g.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${k})`);
       plate.setAttribute("width", w); word.setAttribute("x", 14);
-      const at = clamp(touch ? -w / 2 : left ? -w - 22 : 36, (-s.half + 8 - x) / k, (s.half - 8 - x) / k - w); tag.setAttribute("transform", `translate(${at.toFixed(1)} ${!touch ? 22 : y > 60 ? -50 : 50})`);      // clear of the pretend finger
+      const at = clamp(touch ? -w / 2 : left ? -w - 22 : 36, (-s.half + 8 - x) / k, (s.half - 8 - x) / k - w); tag.setAttribute("transform", `translate(${at.toFixed(1)} ${!touch ? 22 : y > 60 || box.dataset.graphic === "orbit" ? -50 : 50})`);      // clear of the pretend finger
     };
     const hold = on => { if (on !== down) { down = on; press(on); } };
     const stop = () => { hold(false); cancelAnimationFrame(frame); clearTimeout(timer); frame = 0; g.setAttribute("opacity", 0); };

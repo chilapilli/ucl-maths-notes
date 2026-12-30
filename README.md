@@ -1,6 +1,6 @@
 # UCL Maths Notes
 
-Typeset student notes and cram sheets for seven maths modules at UCL.
+Typeset student notes and cram sheets for eight maths modules at UCL.
 
 **[Browse the notes on the website](https://chilapilli.github.io/ucl-maths-notes/)**
 
@@ -13,5 +13,6 @@ Typeset student notes and cram sheets for seven maths modules at UCL.
 | Analysis 1 (MATH0003) | Mahir Hadžić | [PDF](https://chilapilli.github.io/ucl-maths-notes/analysis-1.pdf), [cram sheet](https://chilapilli.github.io/ucl-maths-notes/analysis-1-cram-sheet.pdf) |
 | Analysis 2 (MATH0004) | Dmitri Vassiliev | [PDF](https://chilapilli.github.io/ucl-maths-notes/analysis-2.pdf), [cram sheet](https://chilapilli.github.io/ucl-maths-notes/analysis-2-cram-sheet.pdf) |
 | Algebra 1 (MATH0005) | Matthew Towers | [PDF](https://chilapilli.github.io/ucl-maths-notes/algebra-1.pdf), [cram sheet](https://chilapilli.github.io/ucl-maths-notes/algebra-1-cram-sheet.pdf) |
+| Newtonian Mechanics (MATH0009) | R. Harris | [PDF](https://chilapilli.github.io/ucl-maths-notes/newtonian-mechanics.pdf), [cram sheet](https://chilapilli.github.io/ucl-maths-notes/newtonian-mechanics-cram-sheet.pdf) |
 
 These are not official course material. **Spotted a typo?** [Send me an email!](mailto:chi.tsang.25@ucl.ac.uk)
